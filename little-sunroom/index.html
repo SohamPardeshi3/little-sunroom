@@ -796,7 +796,7 @@ textarea:focus, input:focus, select:focus { border-color: #b78c4e; background: #
   }
   function updateDialogView() {
     $("#demoSetup").hidden = cloudConfigured;
-    $("#cloudAuth").hidden = !cloudConfigured || Boolean(currentUser);
+    // Email/password account creation removed; each browser gets a private anonymous session.
     $("#spaceSetup").hidden = !cloudConfigured || !currentUser || Boolean(currentSpace);
     $("#connectedView").hidden = !cloudConfigured || !currentUser || !currentSpace;
     if (currentSpace) $("#roomCode").textContent = currentSpace.invite_code || "CONNECTED";
@@ -950,9 +950,6 @@ textarea:focus, input:focus, select:focus { border-color: #b78c4e; background: #
     $("#connectButton").addEventListener("click", openDialog);
     $("#closeDialog").addEventListener("click", () => $("#connectDialog").close());
     $("#connectDialog").addEventListener("click", event => { if (event.target === $("#connectDialog")) $("#connectDialog").close(); });
-    $$(".auth-tab").forEach(tab => tab.addEventListener("click", () => setAuthMode(tab.dataset.authMode)));
-    $("#authForm").addEventListener("submit", handleAuthSubmit);
-    $("#resendConfirmation").addEventListener("click", handleResendConfirmation);
     $("#createSpaceButton").addEventListener("click", handleCreateSpace);
     $("#joinSpaceButton").addEventListener("click", handleJoinSpace);
     $("#copyRoomCode").addEventListener("click", () => copyText(currentSpace?.invite_code || $("#roomCode").textContent));
@@ -966,7 +963,13 @@ textarea:focus, input:focus, select:focus { border-color: #b78c4e; background: #
     try {
       cloudClient = window.supabase.createClient(url, key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
       const { data, error } = await cloudClient.auth.getSession(); if (error) throw error;
-      if (data.session?.user) await afterLogin(data.session.user); else setConnectionUI("preview");
+      if (data.session?.user) {
+        await afterLogin(data.session.user);
+      } else {
+        const { data: guestData, error: guestError } = await cloudClient.auth.signInAnonymously();
+        if (guestError) throw guestError;
+        await afterLogin(guestData.user);
+      }
       cloudClient.auth.onAuthStateChange((event, session) => {
         if (event === "SIGNED_OUT") {
           currentUser = null; currentSpace = null; localItems = readLocalItems(); setConnectionUI("preview"); renderAll(); updateDialogView();
@@ -1302,19 +1305,7 @@ textarea:focus, input:focus, select:focus { border-color: #b78c4e; background: #
         <p>Shared check-ins and journals between two phones need a private shared room. I have kept this preview honest rather than sending your personal notes to an unconfigured service.</p>
       </div>
 
-      <div class="cloud-auth" id="cloudAuth" hidden>
-        <p class="dialog-copy">Sign in with your own email. Your person can use theirs; you’ll connect the two accounts with a short invite code.</p>
-        <div class="auth-tabs"><button class="auth-tab active" type="button" data-auth-mode="signin">Sign in</button><button class="auth-tab" type="button" data-auth-mode="signup">Create account</button></div>
-        <form id="authForm" class="auth-form">
-          <label class="field-label" for="authEmail">Email</label><input id="authEmail" type="email" autocomplete="email" required placeholder="you@example.com">
-          <label class="field-label" for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="current-password" minlength="8" required placeholder="At least 8 characters">
-          <button class="button button-primary button-full" id="authSubmit" type="submit">Sign in <span>↗</span></button>
-          <p class="auth-message" id="authMessage" aria-live="polite"></p>
-          <button class="text-action" id="resendConfirmation" type="button" hidden>Resend confirmation email ↗</button>
-        </form>
-      </div>
-
-      <div class="space-setup" id="spaceSetup" hidden>
+            <div class="space-setup" id="spaceSetup" hidden>
         <p class="dialog-copy">You’re signed in. Create a space and share its invite code, or enter the code your person sent you.</p>
         <button class="button button-primary button-full" id="createSpaceButton" type="button">Create our sunroom <span>↗</span></button>
         <div class="invite-divider"><span>or join theirs</span></div>
