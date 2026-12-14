@@ -813,6 +813,7 @@ textarea:focus, input:focus, select:focus { border-color: #b78c4e; background: #
     $("#authSubmit").innerHTML = mode === "signin" ? 'Sign in <span>↗</span>' : 'Create account <span>↗</span>';
     $("#authPassword").setAttribute("autocomplete", mode === "signin" ? "current-password" : "new-password");
     authMessage("");
+    $("#resendConfirmation").hidden = mode !== "signup";
   }
 
   async function loadMySpace() {
@@ -843,7 +844,7 @@ textarea:focus, input:focus, select:focus { border-color: #b78c4e; background: #
     try {
       if (authMode === "signup") {
         const { data, error } = await cloudClient.auth.signUp({ email, password, options: { emailRedirectTo: window.location.href.split("#")[0].split("?")[0] } }); if (error) throw error;
-        if (!data.session) authMessage("Check your email for the confirmation link. Once confirmed, come back and sign in.");
+        if (!data.session) { authMessage("If this address is registered and still needs confirmation, use the button below to send a fresh link."); $("#resendConfirmation").hidden = false; }
         else await afterLogin(data.user);
       } else {
         const { data, error } = await cloudClient.auth.signInWithPassword({ email, password }); if (error) throw error; await afterLogin(data.user);
@@ -851,6 +852,27 @@ textarea:focus, input:focus, select:focus { border-color: #b78c4e; background: #
     } catch (error) { authMessage(error.message || "Couldn’t sign in. Please try again.", true); }
     finally { cloudBusy = false; $("#authSubmit").disabled = false; }
   }
+  async function handleResendConfirmation() {
+    if (!cloudClient || cloudBusy) return;
+    const email = $("#authEmail").value.trim();
+    if (!email) { authMessage("Enter your email address first.", true); return; }
+    cloudBusy = true; $("#resendConfirmation").disabled = true;
+    authMessage("Sending a fresh confirmation link…");
+    try {
+      const { error } = await cloudClient.auth.resend({
+        type: "signup",
+        email,
+        options: { emailRedirectTo: window.location.href.split("#")[0].split("?")[0] }
+      });
+      if (error) throw error;
+      authMessage("Request sent. Check your inbox and spam folder in a minute.");
+    } catch (error) {
+      authMessage(error.message || "Couldn’t resend the email. Please wait a minute and try again.", true);
+    } finally {
+      cloudBusy = false; $("#resendConfirmation").disabled = false;
+    }
+  }
+
   async function handleCreateSpace() {
     if (!cloudClient || !currentUser || cloudBusy) return;
     cloudBusy = true; $("#createSpaceButton").disabled = true; spaceMessage("Making a little room…");
@@ -930,6 +952,7 @@ textarea:focus, input:focus, select:focus { border-color: #b78c4e; background: #
     $("#connectDialog").addEventListener("click", event => { if (event.target === $("#connectDialog")) $("#connectDialog").close(); });
     $$(".auth-tab").forEach(tab => tab.addEventListener("click", () => setAuthMode(tab.dataset.authMode)));
     $("#authForm").addEventListener("submit", handleAuthSubmit);
+    $("#resendConfirmation").addEventListener("click", handleResendConfirmation);
     $("#createSpaceButton").addEventListener("click", handleCreateSpace);
     $("#joinSpaceButton").addEventListener("click", handleJoinSpace);
     $("#copyRoomCode").addEventListener("click", () => copyText(currentSpace?.invite_code || $("#roomCode").textContent));
@@ -1287,6 +1310,7 @@ textarea:focus, input:focus, select:focus { border-color: #b78c4e; background: #
           <label class="field-label" for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="current-password" minlength="8" required placeholder="At least 8 characters">
           <button class="button button-primary button-full" id="authSubmit" type="submit">Sign in <span>↗</span></button>
           <p class="auth-message" id="authMessage" aria-live="polite"></p>
+          <button class="text-action" id="resendConfirmation" type="button" hidden>Resend confirmation email ↗</button>
         </form>
       </div>
 
