@@ -842,7 +842,7 @@ textarea:focus, input:focus, select:focus { border-color: #b78c4e; background: #
     cloudBusy = true; $("#authSubmit").disabled = true; authMessage(authMode === "signin" ? "Opening the door…" : "Making your account…");
     try {
       if (authMode === "signup") {
-        const { data, error } = await cloudClient.auth.signUp({ email, password }); if (error) throw error;
+        const { data, error } = await cloudClient.auth.signUp({ email, password, options: { emailRedirectTo: window.location.href.split("#")[0].split("?")[0] } }); if (error) throw error;
         if (!data.session) authMessage("Check your email for the confirmation link. Once confirmed, come back and sign in.");
         else await afterLogin(data.user);
       } else {
