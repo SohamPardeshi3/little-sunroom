@@ -392,7 +392,7 @@ textarea:focus, input:focus, select:focus { border-color: #b78c4e; background: #
   .journal-layout { grid-template-columns: 1fr; }
   .ritual-cards { grid-template-columns: 1fr; }
   .ritual-card { min-height: 220px; }
-  .site-footer { flex-wrap: wrap; justify-content: center; bottom: 16px; }
+  .site-footer { flex-wrap: wrap; justify-content: center; bottom: 84px; }
 }
 @media (max-width: 500px) {
   .topbar { padding: 0 17px; }
@@ -440,6 +440,47 @@ textarea:focus, input:focus, select:focus { border-color: #b78c4e; background: #
   .hero-line > span { transform: none; opacity: 1; }
 }
 
+
+/* A small section shortcut on phones */
+.section-dock { display: none; }
+@media (max-width: 760px) {
+  body { padding-bottom: 76px; }
+  .section-dock {
+    position: fixed;
+    z-index: 85;
+    left: 12px;
+    right: 12px;
+    bottom: max(10px, env(safe-area-inset-bottom));
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 3px;
+    padding: 6px;
+    border: 1px solid rgba(91, 101, 68, .19);
+    border-radius: 16px;
+    background: rgba(250, 246, 233, .91);
+    box-shadow: 0 8px 30px rgba(61, 65, 43, .14);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
+  .section-dock a {
+    min-width: 0;
+    min-height: 48px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    border-radius: 11px;
+    color: #73785d;
+    transition: background .2s, color .2s, transform .2s;
+  }
+  .section-dock a > span { font-size: 1.05rem; line-height: 1.2; }
+  .section-dock a > small { font-size: .58rem; line-height: 1.25; white-space: nowrap; }
+  .section-dock a.is-active { background: #e9e5d1; color: #485b3b; }
+  .section-dock a:active { transform: scale(.96); }
+  .closing-section { padding-bottom: 145px; }
+}
+
   </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script>window.SUNROOM_CONFIG = { supabaseUrl: "", supabaseAnonKey: "" };</script>
@@ -461,7 +502,7 @@ textarea:focus, input:focus, select:focus { border-color: #b78c4e; background: #
     good: { label: "Good, actually", symbol: "☀" },
     talk: { label: "Ready to talk", symbol: "✿" }
   };
-  const NOTE_LABELS = { good: "A little good thing", say: "Something I want you to know", remember: "A moment to keep", later: "Something for when we talk", repair: "A gentle repair note", ritual: "A small ritual" };
+  const NOTE_LABELS = { good: "A little good thing", say: "Something I want you to know", remember: "A moment to keep", later: "Something I could do better", repair: "A gentle repair note", ritual: "A small ritual" };
 
   let localItems = readLocalItems();
   let selectedMood = "", selectedNeed = "", toastTimer = 0;
@@ -915,8 +956,26 @@ textarea:focus, input:focus, select:focus { border-color: #b78c4e; background: #
     updateDialogView(); if (!cloudRoomReady()) renderAll();
   }
 
+  function setupSectionNavigation() {
+    const links = $("[data-section-link]");
+    if (!links.length || !("IntersectionObserver" in window)) return;
+    const sections = links.map(link => $(link.hash)).filter(Boolean);
+    const observer = new IntersectionObserver(entries => {
+      const visible = entries.filter(entry => entry.isIntersecting)
+        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+      if (!visible) return;
+      links.forEach(link => {
+        const active = link.hash === "#" + visible.target.id;
+        link.classList.toggle("is-active", active);
+        if (active) link.setAttribute("aria-current", "location");
+        else link.removeAttribute("aria-current");
+      });
+    }, { rootMargin: "-24% 0px -58% 0px", threshold: [0, .1, .3, .6] });
+    sections.forEach(section => observer.observe(section));
+  }
+
   function init() {
-    renderFlower(); setupFireflies(); setupMotion(); setDailyPrompt(); bindEvents(); renderAll(); initCloud();
+    renderFlower(); setupFireflies(); setupMotion(); setupSectionNavigation(); setDailyPrompt(); bindEvents(); renderAll(); initCloud();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, { once: true });
   else init();
@@ -937,10 +996,10 @@ textarea:focus, input:focus, select:focus { border-color: #b78c4e; background: #
     </a>
 
     <nav class="main-nav" aria-label="Main navigation">
-      <a href="#weather">Weather</a>
-      <a href="#repair">When it’s hard</a>
+      <a href="#weather">Check-in</a>
+      <a href="#repair">Talk it through</a>
       <a href="#journal">Journal</a>
-      <a href="#rituals">Little rituals</a>
+      <a href="#rituals">Little things</a>
     </nav>
 
     <button class="connect-button" id="connectButton" type="button">
@@ -950,6 +1009,13 @@ textarea:focus, input:focus, select:focus { border-color: #b78c4e; background: #
     </button>
     <div class="reading-progress" id="readingProgress" aria-hidden="true"></div>
   </header>
+
+  <nav class="section-dock" aria-label="Jump to a section">
+    <a href="#weather" data-section-link="weather"><span aria-hidden="true">☼</span><small>Check-in</small></a>
+    <a href="#repair" data-section-link="repair"><span aria-hidden="true">↺</span><small>Talk</small></a>
+    <a href="#journal" data-section-link="journal"><span aria-hidden="true">✎</span><small>Journal</small></a>
+    <a href="#rituals" data-section-link="rituals"><span aria-hidden="true">♡</span><small>Little things</small></a>
+  </nav>
 
   <main>
     <section class="hero" id="home" aria-labelledby="hero-title">
@@ -962,13 +1028,13 @@ textarea:focus, input:focus, select:focus { border-color: #b78c4e; background: #
       </div>
 
       <div class="hero-copy">
-        <p class="eyebrow reveal"><span class="eyebrow-line"></span> A little corner of the world, just for us</p>
+        <p class="eyebrow reveal"><span class="eyebrow-line"></span> A little corner for Shruti</p>
         <h1 id="hero-title" class="hero-title">
           <span class="hero-line"><span>Even from</span></span>
           <span class="hero-line hero-line-italic"><span>far away,</span></span>
           <span class="hero-line"><span>we can meet here.</span></span>
         </h1>
-        <p class="hero-description reveal">For the days when words come easily, and the days when they don’t. No perfect sentences needed. Just a place to find each other again.</p>
+        <p class="hero-description reveal">For ordinary days, difficult ones, and the little things that are hard to put into words. Come by, take your time.</p>
         <a class="sunrise-link reveal" href="#weather">
           <span class="sunrise-icon" aria-hidden="true">↓</span>
           <span>Come in, take your time</span>
@@ -1011,9 +1077,9 @@ textarea:focus, input:focus, select:focus { border-color: #b78c4e; background: #
 
     <section class="section weather-section" id="weather" aria-labelledby="weather-title">
       <div class="section-heading reveal">
-        <p class="section-index">01 / THE WEATHER WITHIN</p>
-        <h2 id="weather-title">How is it sitting<br><em>with you today?</em></h2>
-        <p class="section-intro">You don’t have to explain it perfectly. Pick what feels closest. You can change it whenever you need to.</p>
+        <p class="section-index">01 / CHECK-IN</p>
+        <h2 id="weather-title">How are you feeling<br><em>today?</em></h2>
+        <p class="section-intro">You don’t have to explain it perfectly. Choose what feels closest. You can change it whenever you need to.</p>
       </div>
 
       <div class="weather-layout">
@@ -1054,13 +1120,13 @@ textarea:focus, input:focus, select:focus { border-color: #b78c4e; background: #
           <div class="board-heading"><div><p class="section-index">A SMALL WINDOW INTO EACH OTHER</p><h3>Where we are, right now.</h3></div><span class="live-mark"><i></i> LIVE, WHEN CONNECTED</span></div>
           <div class="people-weather" id="peopleWeather">
             <article class="person-weather" id="myWeatherCard">
-              <div class="person-top"><span class="avatar avatar-you">you</span><span class="person-label">Your side</span></div>
+              <div class="person-top"><span class="avatar avatar-you">S</span><span class="person-label">Soham</span></div>
               <div class="weather-empty" id="myWeatherEmpty">Your weather will appear here when you check in.</div>
               <div class="weather-current" id="myWeatherCurrent" hidden></div>
             </article>
             <article class="person-weather" id="theirWeatherCard">
-              <div class="person-top"><span class="avatar avatar-them">♡</span><span class="person-label">Your person</span></div>
-              <div class="weather-empty" id="theirWeatherEmpty">When they choose to share, you’ll see it here. No guessing required.</div>
+              <div class="person-top"><span class="avatar avatar-them">S</span><span class="person-label">Shruti</span></div>
+              <div class="weather-empty" id="theirWeatherEmpty">When Shruti chooses to share, you’ll see it here. No guessing required.</div>
               <div class="weather-current" id="theirWeatherCurrent" hidden></div>
             </article>
           </div>
@@ -1078,8 +1144,8 @@ textarea:focus, input:focus, select:focus { border-color: #b78c4e; background: #
     <section class="section repair-section" id="repair" aria-labelledby="repair-title">
       <div class="section-heading reveal">
         <p class="section-index">02 / WHEN IT’S HARD</p>
-        <h2 id="repair-title">Let’s find the way<br><em>back to each other.</em></h2>
-        <p class="section-intro">Not every disagreement needs an instant solution. Sometimes the first step is understanding what happened underneath the words.</p>
+        <h2 id="repair-title">Let’s talk it<br><em>through.</em></h2>
+        <p class="section-intro">Start with what happened, then what you felt and what might help. You don’t have to solve everything at once.</p>
       </div>
 
       <div class="repair-steps">
@@ -1134,8 +1200,8 @@ textarea:focus, input:focus, select:focus { border-color: #b78c4e; background: #
 
     <section class="journal-section section" id="journal" aria-labelledby="journal-title">
       <div class="journal-heading reveal">
-        <div><p class="section-index">03 / THE THINGS WE KEEP</p><h2 id="journal-title">Little things,<br><em>worth remembering.</em></h2></div>
-        <p class="section-intro">A good thing from today. Something you haven’t found the words for. A moment you don’t want distance to take away.</p>
+        <div><p class="section-index">03 / JOURNAL</p><h2 id="journal-title">Little things,<br><em>worth remembering.</em></h2></div>
+        <p class="section-intro">Good moments, things worth saying, and the small details you don’t want to forget.</p>
       </div>
 
       <div class="journal-layout">
@@ -1146,7 +1212,7 @@ textarea:focus, input:focus, select:focus { border-color: #b78c4e; background: #
             <option value="good">A little good thing</option>
             <option value="say">Something I want you to know</option>
             <option value="remember">A moment to keep</option>
-            <option value="later">Something for when we talk</option>
+            <option value="later">Something I could do better</option>
           </select>
           <label class="field-label" for="journalText">Write it down</label>
           <textarea id="journalText" rows="5" maxlength="1200" required placeholder="It doesn't have to be a big thing…"></textarea>
@@ -1170,7 +1236,7 @@ textarea:focus, input:focus, select:focus { border-color: #b78c4e; background: #
 
     <section class="rituals-section section" id="rituals" aria-labelledby="rituals-title">
       <div class="rituals-heading reveal">
-        <p class="section-index">04 / ACROSS THE DISTANCE</p>
+        <p class="section-index">04 / LITTLE THINGS</p>
         <h2 id="rituals-title">Small rituals.<br><em>Little bridges.</em></h2>
         <p class="section-intro">Closeness is often made of ordinary things, repeated gently. Pick one that feels easy today.</p>
       </div>
@@ -1195,9 +1261,9 @@ textarea:focus, input:focus, select:focus { border-color: #b78c4e; background: #
       <div class="closing-flower" aria-hidden="true">✳</div>
       <p class="section-index reveal">A LAST LITTLE THING</p>
       <h2 id="closing-title" class="reveal">We can take this<br><em>one day at a time.</em></h2>
-      <p class="closing-line reveal">No keeping score. No getting every word right. Just two people, learning how to meet each other a little better.</p>
+      <p class="closing-line reveal">Some days will be easy to talk through; others won’t. This is a small place to start, without rushing.</p>
       <a class="back-to-top reveal" href="#home">Back to the sunlight <span>↑</span></a>
-      <footer class="site-footer"><span>little sunroom</span><span>made for softer conversations</span><span id="footerMode">device preview</span></footer>
+      <footer class="site-footer"><span>little sunroom</span><span>a little corner for Shruti · from Soham</span><span id="footerMode">device preview</span></footer>
     </section>
   </main>
 
