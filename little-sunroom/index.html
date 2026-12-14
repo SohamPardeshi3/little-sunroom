@@ -818,7 +818,10 @@ textarea:focus, input:focus, select:focus { border-color: #b78c4e; background: #
 
   async function loadMySpace() {
     const { data, error } = await cloudClient.rpc("my_space");
-    if (error) { console.error("my_space RPC:", error.message); spaceMessage("The database setup is not complete yet. Run supabase/schema.sql, then sign in again.", true); return null; }
+    if (error) {
+      console.error("my_space RPC:", error.message);
+      throw new Error("Couldn't check your existing sunroom. Nothing was created. Please refresh and try again.");
+    }
     return Array.isArray(data) ? (data[0] || null) : (data || null);
   }
   async function afterLogin(user) {
@@ -874,7 +877,7 @@ textarea:focus, input:focus, select:focus { border-color: #b78c4e; background: #
   }
 
   async function handleCreateSpace() {
-    if (!cloudClient || !currentUser || cloudBusy) return;
+    if (!cloudClient || !currentUser || cloudBusy || currentSpace?.space_id) return;
     cloudBusy = true; $("#createSpaceButton").disabled = true; spaceMessage("Making a little room…");
     try {
       const { data, error } = await cloudClient.rpc("create_space"); if (error) throw error;
