@@ -1,0 +1,1249 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5eddb">
+  <meta name="description" content="A little shared space for honest check-ins, gentle repairs, and small rituals across the distance.">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Little Sunroom — a softer place to meet</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Caveat:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+:root {
+  --paper: #f5eddb;
+  --paper-light: #fbf7ec;
+  --paper-deep: #e9dfc8;
+  --ink: #343a2c;
+  --ink-soft: #626a51;
+  --muted: #858671;
+  --olive: #69764a;
+  --olive-dark: #3f5338;
+  --sage: #a2a77b;
+  --gold: #d99b40;
+  --gold-light: #f1c775;
+  --rust: #b9734d;
+  --line: rgba(69, 78, 53, .17);
+  --serif: "Fraunces", Georgia, serif;
+  --sans: "DM Sans", Arial, sans-serif;
+  --hand: "Caveat", cursive;
+  --pad: clamp(22px, 6.3vw, 100px);
+  --ease: cubic-bezier(.2,.72,.18,1);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: 84px; background: var(--paper); }
+body { min-width: 320px; overflow-x: hidden; color: var(--ink); background: var(--paper); font-family: var(--sans); font-size: 15px; line-height: 1.65; -webkit-font-smoothing: antialiased; }
+button, input, textarea, select { font: inherit; }
+button { color: inherit; }
+a { color: inherit; text-decoration: none; }
+button, a, input, textarea, select { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
+[hidden] { display: none !important; }
+::selection { background: rgba(217, 155, 64, .25); color: var(--ink); }
+
+.paper-grain { position: fixed; inset: 0; z-index: 100; pointer-events: none; opacity: .13; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.92' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.25'/%3E%3C/svg%3E"); mix-blend-mode: multiply; }
+.ambient-glow { position: fixed; z-index: -1; width: 70vw; height: 70vw; border-radius: 50%; filter: blur(90px); opacity: .24; pointer-events: none; }
+.glow-one { top: -32vw; left: -28vw; background: #f4c77c; }
+.glow-two { right: -40vw; top: 45vh; background: #b3b98b; opacity: .18; }
+#fireflies { position: fixed; z-index: 4; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: .56; }
+
+/* Header */
+.topbar { position: fixed; z-index: 70; inset: 0 0 auto; height: 78px; padding: 0 var(--pad); display: flex; align-items: center; gap: 28px; background: rgba(245,237,219,0); border-bottom: 1px solid transparent; transition: background .4s, border-color .4s, backdrop-filter .4s; }
+.topbar.is-scrolled { background: rgba(247,241,226,.84); border-color: rgba(69,78,53,.1); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+.brand { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; font-family: var(--serif); font-size: 1.05rem; letter-spacing: -.035em; color: var(--olive-dark); }
+.brand-mark { width: 31px; height: 31px; display: grid; place-items: center; border: 1px solid rgba(105,118,74,.32); border-radius: 50%; }
+.brand-mark svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.main-nav { display: flex; align-items: center; justify-content: center; gap: clamp(15px,2.7vw,38px); margin: 0 auto; color: #777a61; font-size: .79rem; }
+.main-nav a { position: relative; transition: color .25s; }
+.main-nav a::after { content: ""; position: absolute; left: 0; right: 100%; bottom: -5px; height: 1px; background: var(--gold); transition: right .3s var(--ease); }
+.main-nav a:hover { color: var(--olive-dark); }
+.main-nav a:hover::after { right: 0; }
+.connect-button { display: flex; align-items: center; gap: 9px; border: 1px solid rgba(76,89,57,.24); border-radius: 99px; background: rgba(255,255,255,.26); padding: 9px 14px; color: var(--olive-dark); font-size: .74rem; white-space: nowrap; cursor: pointer; transition: transform .3s var(--ease), background .3s, border-color .3s; }
+.connect-button:hover { transform: translateY(-2px); background: rgba(255,255,255,.58); border-color: rgba(76,89,57,.45); }
+.connect-button svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; transition: transform .3s; }
+.connect-button:hover svg { transform: translateX(3px); }
+.connection-dot { width: 6px; height: 6px; border-radius: 50%; background: #c28c4a; box-shadow: 0 0 0 3px rgba(194,140,74,.13); }
+.connection-dot.is-connected { background: #6f8a56; box-shadow: 0 0 0 3px rgba(111,138,86,.14); }
+.reading-progress { position: absolute; left: 0; bottom: -1px; height: 2px; width: 100%; transform: scaleX(0); transform-origin: left; background: linear-gradient(90deg,#9b9f69,#e6ad58); }
+
+/* Hero / flower */
+.hero { position: relative; min-height: 900px; height: max(100svh, 760px); overflow: hidden; isolation: isolate; display: flex; align-items: center; padding: 125px var(--pad) 85px; }
+.hero-sky { position: absolute; inset: 0; z-index: -2; overflow: hidden; background: radial-gradient(ellipse at 73% 38%,rgba(255,244,203,.78),transparent 32%), linear-gradient(145deg,#eee1c6 0%,#f5eddb 42%,#e7d8b8 100%); }
+.sun-halo { position: absolute; width: min(65vw,900px); aspect-ratio: 1; right: -4vw; top: -11vw; border-radius: 50%; background: radial-gradient(circle,rgba(255,240,190,.62) 0,rgba(247,202,120,.2) 40%,transparent 70%); filter: blur(18px); animation: halo-breathe 8s ease-in-out infinite alternate; }
+.sun-disc { position: absolute; width: clamp(180px,26vw,380px); aspect-ratio: 1; border-radius: 50%; right: 11%; top: 10%; background: radial-gradient(circle at 38% 32%,#fff7d4 0%,#f9dfa0 45%,#eebf73 100%); opacity: .42; box-shadow: 0 0 120px 55px rgba(247,204,123,.16); }
+.distant-hill { position: absolute; left: -5%; width: 110%; border-radius: 50% 50% 0 0 / 27% 34% 0 0; transform-origin: center bottom; }
+.hill-back { height: 33%; bottom: -17%; background: #d4d2a9; opacity: .52; transform: rotate(-3deg); }
+.hill-mid { height: 29%; bottom: -18%; background: #a9ad81; opacity: .66; transform: rotate(2deg) translateX(-2%); }
+.hill-front { height: 23%; bottom: -16%; background: #75835d; opacity: .92; transform: rotate(-1deg) translateX(1%); }
+.hero-copy { position: relative; z-index: 5; width: min(53%,690px); margin-top: -14px; }
+.eyebrow, .section-index, .panel-topline, .hero-foot, .live-mark, .phrase-label { font-size: .66rem; letter-spacing: .17em; text-transform: uppercase; font-weight: 600; color: var(--olive); }
+.eyebrow { display: flex; align-items: center; gap: 12px; margin-bottom: 30px; }
+.eyebrow-line { width: 35px; height: 1px; background: var(--gold); }
+.hero-title { font-family: var(--serif); font-size: clamp(3.7rem,7.2vw,7.5rem); line-height: .97; letter-spacing: -.065em; font-weight: 400; color: #374230; }
+.hero-line { display: block; overflow: hidden; padding: .015em .02em .11em; margin-bottom: -.045em; }
+.hero-line > span { display: block; transform: translateY(115%); opacity: 0; animation: line-rise 1.25s var(--ease) forwards; }
+.hero-line:nth-child(2) > span { animation-delay: .16s; }
+.hero-line:nth-child(3) > span { animation-delay: .31s; }
+.hero-line-italic { color: #9a7948; font-style: italic; font-weight: 400; }
+.hero-description { max-width: 420px; margin: 30px 0 0 4px; color: #70745b; font-size: clamp(.95rem,1.3vw,1.08rem); line-height: 1.8; }
+.sunrise-link { display: inline-flex; align-items: center; gap: 13px; margin: 39px 0 0 3px; color: var(--olive-dark); font-size: .8rem; transition: gap .3s var(--ease); }
+.sunrise-link:hover { gap: 19px; }
+.sunrise-icon { display: grid; place-items: center; width: 33px; height: 33px; border: 1px solid rgba(81,98,59,.35); border-radius: 50%; font-size: 1rem; transition: transform .45s, background .3s; }
+.sunrise-link:hover .sunrise-icon { transform: translateY(3px); background: rgba(255,255,255,.42); }
+.flower-stage { position: absolute; z-index: 3; right: clamp(0px,7vw,110px); bottom: -2.5%; width: min(49vw,690px); height: 93%; display: flex; justify-content: center; align-items: flex-end; pointer-events: none; }
+.flower-light { position: absolute; top: 13%; left: 16%; width: 72%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle,rgba(255,241,189,.64),rgba(245,201,114,.16) 47%,transparent 70%); filter: blur(20px); animation: halo-breathe 7s ease-in-out infinite alternate-reverse; }
+.sunflower { position: relative; z-index: 2; height: 94%; width: 100%; overflow: visible; transform-origin: 50% 92%; animation: stem-sway 7s ease-in-out infinite; filter: drop-shadow(0 18px 20px rgba(89,74,43,.12)); }
+.bloom { transform-box: view-box; transform-origin: 230px 180px; animation: bloom-sway 7s ease-in-out infinite; }
+.leaf { transform-box: fill-box; transform-origin: 10% 50%; }
+.leaf-left { animation: leaf-left 6.5s ease-in-out infinite; }
+.leaf-right { animation: leaf-right 6.8s ease-in-out infinite; }
+.petal-shape { transform-box: fill-box; transform-origin: 50% 100%; animation: petal-open 1.5s cubic-bezier(.16,.85,.2,1) both; }
+#seed-dots circle { fill: #d5a66b; }
+.flower-caption { position: absolute; z-index: 4; bottom: 11%; right: 5%; color: #6d7752; font-family: var(--hand); font-size: clamp(1.1rem,2vw,1.55rem); transform: rotate(-5deg); }
+.hero-foot { position: absolute; z-index: 4; bottom: 33px; left: var(--pad); display: flex; align-items: center; gap: 13px; color: #7b8064; font-size: .6rem; letter-spacing: .16em; }
+.hero-foot > span:first-child { color: var(--gold); }
+.hero-foot-rule { width: 55px; height: 1px; background: rgba(105,118,74,.45); }
+.hero-note { position: absolute; z-index: 4; right: 34px; top: 47%; writing-mode: vertical-rl; color: rgba(72,86,56,.48); font-family: var(--hand); font-size: 1rem; letter-spacing: .06em; }
+
+/* Sections / typography */
+.section { position: relative; padding: clamp(100px,13vw,180px) var(--pad); }
+.section-heading { max-width: 700px; margin-bottom: clamp(42px,6vw,80px); }
+.section-index { margin-bottom: 20px; color: #89906c; }
+h2 { font-family: var(--serif); font-weight: 400; letter-spacing: -.05em; line-height: 1.03; font-size: clamp(2.7rem,5.9vw,5.5rem); }
+h2 em, .workbench-aside h3 em, .rituals-heading h2 em, .closing-section h2 em { color: #9b7b4d; font-weight: 400; }
+.section-intro { max-width: 500px; margin-top: 24px; color: #777a64; line-height: 1.8; font-size: .97rem; }
+
+/* Weather */
+.weather-section { background: #f8f2e4; padding-top: 145px; }
+.weather-layout { display: grid; grid-template-columns: minmax(0,1.05fr) minmax(0,.95fr); gap: clamp(28px,5vw,75px); align-items: start; }
+.panel { background: rgba(255,253,246,.73); border: 1px solid rgba(103,116,75,.18); border-radius: 5px; box-shadow: 0 22px 70px rgba(75,77,49,.055); }
+.weather-compose { padding: clamp(23px,3.2vw,42px); transform-style: preserve-3d; }
+.panel-topline { display: flex; justify-content: space-between; align-items: center; color: #8b8e6e; font-size: .62rem; }
+.soft-sun { color: var(--gold); font-size: 1.4rem; }
+.prompt-label { margin: 31px 0 15px; font-family: var(--serif); font-size: 1.55rem; letter-spacing: -.025em; }
+.mood-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
+.mood-choice { min-height: 58px; display: flex; align-items: center; gap: 11px; padding: 10px 13px; border: 1px solid rgba(100,112,75,.2); background: rgba(247,243,230,.55); border-radius: 3px; color: #5f674d; text-align: left; font-size: .78rem; cursor: pointer; transition: transform .25s var(--ease), background .25s, border-color .25s, box-shadow .25s; }
+.mood-choice:hover { transform: translateY(-2px); background: #fffdf7; border-color: rgba(186,145,75,.58); }
+.mood-choice.is-selected { background: #f2e5c8; border-color: #c59a58; box-shadow: inset 0 0 0 1px rgba(197,154,88,.13); color: #4d573a; }
+.mood-emoji { width: 27px; height: 27px; flex: 0 0 27px; display: grid; place-items: center; border-radius: 50%; background: rgba(214,191,143,.28); color: #9a7948; font-size: 1rem; }
+.support-panel { animation: soft-reveal .45s var(--ease) both; }
+.support-divider { height: 1px; background: var(--line); margin: 27px 0 0; }
+.support-choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.support-choices button { padding: 8px 12px; border: 1px solid rgba(105,118,74,.22); border-radius: 99px; background: transparent; color: #72765d; font-size: .73rem; cursor: pointer; transition: all .25s; }
+.support-choices button:hover, .support-choices button.is-selected { background: #e8e7d2; border-color: #a0a77a; color: #4f5e3c; }
+.field-label { display: block; margin: 20px 0 8px; color: #6d7558; font-size: .76rem; font-weight: 600; }
+.field-label > span { margin-left: 5px; color: #aaa58f; font-size: .68rem; font-weight: 400; }
+textarea, input[type="email"], input[type="password"], input[type="text"], select { width: 100%; border: 1px solid rgba(103,116,75,.2); border-radius: 3px; background: rgba(255,255,255,.46); color: var(--ink); padding: 12px 13px; outline: none; font-size: .8rem; resize: vertical; transition: border-color .25s, background .25s, box-shadow .25s; }
+textarea::placeholder, input::placeholder { color: #aaa792; }
+textarea:focus, input:focus, select:focus { border-color: #b78c4e; background: #fffdf8; box-shadow: 0 0 0 3px rgba(217,155,64,.1); }
+.compose-actions, .repair-form-bottom, .journal-bottom, .daily-actions { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 18px; }
+.micro-note, .form-hint { color: #99977f; font-size: .65rem; line-height: 1.6; }
+.button { min-height: 43px; display: inline-flex; align-items: center; justify-content: center; gap: 16px; padding: 10px 16px; border: 1px solid transparent; border-radius: 2px; font-size: .75rem; font-weight: 600; cursor: pointer; transition: transform .25s var(--ease), box-shadow .25s, background .25s; }
+.button span { font-size: .95rem; transition: transform .25s; }
+.button:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(57,69,43,.12); }
+.button:hover span { transform: translateX(3px); }
+.button:active { transform: translateY(0) scale(.985); }
+.button-primary { background: #6b7950; color: #fffbed; }
+.button-primary:hover { background: #586b42; }
+.button-dark { background: #495b3c; color: #fff8e8; }
+.button-outline { border-color: rgba(92,108,65,.35); background: transparent; color: #526344; }
+.button-full { width: 100%; margin-top: 17px; }
+
+.weather-board { padding: 11px 0 0; }
+.board-heading { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; padding-bottom: 21px; border-bottom: 1px solid var(--line); }
+.board-heading .section-index { margin-bottom: 7px; font-size: .57rem; }
+.board-heading h3, .shelf-heading h3 { font-family: var(--serif); font-weight: 400; font-size: clamp(1.55rem,2.3vw,2.15rem); letter-spacing: -.04em; }
+.live-mark { display: flex; align-items: center; gap: 7px; white-space: nowrap; font-size: .52rem; letter-spacing: .1em; color: #929078; }
+.live-mark i { width: 5px; height: 5px; display: inline-block; border-radius: 50%; background: #a7a77b; box-shadow: 0 0 0 4px rgba(167,167,123,.13); }
+.people-weather { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 15px; padding-top: 17px; }
+.person-weather { min-height: 202px; padding: 18px 17px; border: 1px solid rgba(103,116,75,.17); background: rgba(255,255,255,.2); }
+.person-top { display: flex; align-items: center; gap: 10px; }
+.avatar { width: 31px; height: 31px; display: grid; place-items: center; border-radius: 50%; font-family: var(--serif); font-size: .72rem; }
+.avatar-you { background: #e6dfc8; color: #66714a; }
+.avatar-them { background: #f0dfc6; color: #a77b49; font-size: 1rem; }
+.person-label { color: #787d64; font-size: .74rem; }
+.weather-empty { display: flex; align-items: center; min-height: 112px; padding: 8px 4px; color: #9b9a83; font-family: var(--serif); font-size: 1.05rem; line-height: 1.4; }
+.weather-current { padding-top: 20px; animation: soft-reveal .4s var(--ease) both; }
+.weather-current .mood-big { display: block; color: #566441; font-family: var(--serif); font-size: 1.7rem; line-height: 1.2; }
+.weather-current .need-line { display: block; margin-top: 7px; color: #9b8057; font-size: .7rem; }
+.weather-current .mood-note { margin-top: 10px; color: #7e806b; font-size: .74rem; line-height: 1.55; }
+.weather-current .time-line { display: block; margin-top: 11px; color: #aaa58f; font-size: .61rem; }
+.board-foot { display: flex; align-items: flex-start; gap: 12px; margin-top: 22px; padding: 17px 18px; background: rgba(228,228,205,.38); color: #7b8066; font-size: .74rem; line-height: 1.55; }
+.tiny-spark { color: #c59a58; font-size: 1.1rem; }
+
+/* Quote interlude */
+.quote-break { position: relative; min-height: 405px; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 80px var(--pad); overflow: hidden; text-align: center; background: #59684b; color: #f5efdd; }
+.quote-break::before, .quote-break::after { content: ""; position: absolute; width: 390px; height: 390px; border: 1px solid rgba(241,210,155,.18); border-radius: 50%; }
+.quote-break::before { left: -205px; top: -170px; }
+.quote-break::after { right: -220px; bottom: -220px; width: 480px; height: 480px; }
+.quote-mark { font-family: var(--serif); color: #e5bd76; font-size: 5.5rem; line-height: .65; }
+.quote-text { max-width: 770px; margin-top: 10px; font-family: var(--serif); font-weight: 400; font-size: clamp(1.8rem,4vw,3.35rem); line-height: 1.2; letter-spacing: -.045em; }
+.quote-text em { color: #ecc98e; font-weight: 400; }
+.quote-flower { position: absolute; right: 13%; bottom: 13%; color: #d7c18a; font-size: 2rem; opacity: .35; animation: slow-spin 28s linear infinite; }
+
+/* Repair */
+.repair-section { background: #eee8d8; }
+.repair-steps { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.repair-step { position: relative; min-height: 325px; padding: 26px clamp(18px,3vw,42px) 34px 0; }
+.repair-step + .repair-step { padding-left: clamp(18px,3vw,42px); border-left: 1px solid var(--line); }
+.step-number { color: #a5a181; font-family: var(--serif); font-size: .9rem; }
+.step-icon { width: 46px; height: 46px; display: grid; place-items: center; margin: 32px 0 20px; border-radius: 50%; background: rgba(208,193,154,.35); color: #a17d4c; font-size: 1.3rem; }
+.repair-step h3 { max-width: 260px; font-family: var(--serif); font-size: clamp(1.35rem,2vw,1.7rem); font-weight: 400; letter-spacing: -.03em; line-height: 1.14; }
+.repair-step p { max-width: 300px; margin-top: 12px; color: #7e8069; font-size: .82rem; line-height: 1.7; }
+.text-action { display: inline-flex; align-items: center; gap: 12px; margin-top: 19px; padding: 0; border: 0; background: none; color: #66764b; font-size: .73rem; font-weight: 600; cursor: pointer; }
+.text-action span { color: #b8894b; transition: transform .25s; }
+.text-action:hover span { transform: translate(3px,-2px); }
+.repair-workbench { display: grid; grid-template-columns: minmax(0,.78fr) minmax(0,1.22fr); gap: clamp(30px,6vw,90px); margin-top: clamp(55px,8vw,100px); padding: clamp(25px,4vw,55px); background: #f8f4e8; }
+.workbench-aside { position: relative; min-height: 420px; overflow: hidden; }
+.workbench-aside .section-index { font-size: .6rem; }
+.workbench-aside h3 { margin-top: 30px; font-family: var(--serif); font-weight: 400; font-size: clamp(2rem,3.8vw,3.7rem); line-height: 1.02; letter-spacing: -.05em; }
+.workbench-aside > p:last-of-type { max-width: 240px; margin-top: 20px; color: #81836c; font-size: .85rem; }
+.breath-orbit { position: absolute; left: 5px; bottom: 20px; width: 156px; height: 156px; border: 1px solid rgba(181,154,101,.43); border-radius: 50%; animation: orbit-breathe 5s ease-in-out infinite; }
+.breath-orbit::before, .breath-orbit::after { content: ""; position: absolute; inset: 14px; border: 1px solid rgba(181,154,101,.3); border-radius: 50%; }
+.breath-orbit::after { inset: 29px; }
+.breath-orbit span { position: absolute; left: 50%; top: -5px; width: 8px; height: 8px; border-radius: 50%; background: #d8a55b; box-shadow: 0 0 15px rgba(216,165,91,.5); }
+.breath-orbit i { position: absolute; inset: 50px; border-radius: 50%; background: rgba(218,185,125,.22); }
+.repair-form { padding-top: 3px; }
+.repair-form textarea { min-height: 67px; }
+.repair-form .field-label { margin-top: 18px; }
+.share-select { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 5px; color: #8d8b73; font-size: .68rem; }
+.share-select select { width: auto; max-width: 200px; border: 0; border-bottom: 1px solid rgba(105,118,74,.35); border-radius: 0; padding: 2px 18px 2px 3px; background: transparent; color: #5e6a4a; font-size: .69rem; }
+.repair-form-bottom { margin-top: 20px; }
+.form-hint { margin-top: 13px; }
+.phrase-strip { margin-top: clamp(53px,7vw,85px); }
+.phrase-label { margin-bottom: 16px; }
+.phrase-list { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); border-top: 1px solid var(--line); }
+.phrase-list button { display: flex; flex-direction: column; align-items: flex-start; gap: 13px; min-height: 110px; padding: 21px 24px 18px 0; border: 0; background: transparent; text-align: left; color: #616c4c; font-family: var(--serif); font-size: 1.02rem; cursor: pointer; transition: color .25s; }
+.phrase-list button + button { padding-left: 24px; border-left: 1px solid var(--line); }
+.phrase-list button span { color: #aaa083; font-family: var(--sans); font-size: .61rem; text-transform: uppercase; letter-spacing: .1em; }
+.phrase-list button:hover { color: #a17a46; }
+
+/* Journal */
+.journal-section { background: #f8f2e4; }
+.journal-heading { display: flex; justify-content: space-between; align-items: flex-end; gap: 50px; margin-bottom: 60px; }
+.journal-heading .section-intro { max-width: 340px; margin: 0 0 6px; }
+.journal-layout { display: grid; grid-template-columns: minmax(0,.88fr) minmax(0,1.12fr); gap: clamp(30px,5.5vw,80px); align-items: start; }
+.journal-compose { padding: clamp(24px,3.2vw,42px); transform-style: preserve-3d; }
+.handwritten { color: #a17d4c; font-family: var(--hand); font-size: 1.12rem; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.wide-select { margin-top: 8px; }
+.journal-compose textarea { margin-top: 8px; min-height: 145px; line-height: 1.7; }
+.journal-bottom { padding-top: 5px; }
+.journal-shelf { min-height: 300px; padding-top: 7px; }
+.shelf-heading { display: flex; justify-content: space-between; align-items: flex-end; gap: 15px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
+.shelf-heading .section-index { margin-bottom: 7px; font-size: .58rem; }
+.shelf-count { color: #9c997e; font-size: .66rem; white-space: nowrap; }
+.entry-list { display: grid; gap: 12px; padding-top: 17px; }
+.journal-entry { position: relative; padding: 20px 23px 19px; background: #fdf9ee; border: 1px solid rgba(117,119,83,.15); box-shadow: 0 7px 24px rgba(65,69,46,.035); transform-origin: 20% 50%; animation: note-arrive .55s var(--ease) both; transition: transform .3s var(--ease), box-shadow .3s; }
+.journal-entry:nth-child(2n) { margin-left: 17px; transform: rotate(.45deg); background: #f4eddb; }
+.journal-entry:nth-child(3n) { margin-right: 12px; transform: rotate(-.35deg); }
+.journal-entry:hover { transform: translateY(-3px) rotate(0); box-shadow: 0 14px 30px rgba(65,69,46,.08); }
+.entry-meta { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 9px; color: #98977d; font-size: .61rem; letter-spacing: .08em; text-transform: uppercase; }
+.entry-kind { color: #a17d4c; }
+.entry-text { color: #5f654c; font-family: var(--serif); font-size: 1.04rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.entry-author { display: inline-block; margin-top: 10px; color: #aaa58e; font-size: .62rem; }
+.empty-shelf { min-height: 240px; display: flex; flex-direction: column; justify-content: center; align-items: center; border: 1px dashed rgba(113,122,83,.25); color: #96957c; text-align: center; }
+.empty-shelf span { color: #c89c59; font-size: 1.7rem; }
+.empty-shelf p { margin-top: 8px; font-family: var(--serif); font-size: 1.2rem; color: #787e60; }
+.empty-shelf small { margin-top: 4px; font-size: .7rem; }
+
+/* Rituals */
+.rituals-section { background: #e9e7d2; }
+.rituals-heading { max-width: 660px; margin-bottom: 53px; }
+.daily-card { position: relative; display: grid; grid-template-columns: 106px 1fr 1.1fr; align-items: center; gap: clamp(20px,3vw,45px); padding: clamp(23px,4vw,48px); background: #f8f4e7; border: 1px solid rgba(95,111,67,.15); box-shadow: 0 16px 45px rgba(64,80,47,.055); }
+.daily-sun { width: 92px; height: 92px; display: grid; place-items: center; border-radius: 50%; background: radial-gradient(circle at 38% 32%,#fff2bc,#ecc37b 68%,#d39c55); box-shadow: 0 0 0 11px rgba(220,188,123,.12),0 0 0 22px rgba(220,188,123,.07); color: #fff4d2; font-size: 2.7rem; }
+.daily-sun span { display: block; animation: slow-spin 40s linear infinite; }
+.daily-copy .section-index { margin-bottom: 8px; font-size: .57rem; }
+.daily-copy h3 { font-family: var(--serif); font-size: clamp(1.5rem,2.8vw,2.45rem); font-weight: 400; letter-spacing: -.045em; line-height: 1.12; }
+.daily-copy > p:last-child { margin-top: 12px; color: #83846d; font-size: .75rem; line-height: 1.6; }
+.daily-answer textarea { min-height: 86px; background: #fffdf7; }
+.daily-actions { flex-wrap: wrap; margin-top: 11px; }
+.ritual-cards { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; margin-top: 18px; }
+.ritual-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; min-height: 265px; padding: 24px 25px; border: 1px solid rgba(95,111,67,.18); background: rgba(250,247,234,.58); text-align: left; cursor: pointer; transform-style: preserve-3d; transition: background .3s, border-color .3s, transform .3s var(--ease), box-shadow .3s; }
+.ritual-card:hover { background: #fbf8eb; border-color: rgba(161,125,76,.45); box-shadow: 0 18px 40px rgba(64,80,47,.09); }
+.ritual-number { color: #a0a184; font-size: .62rem; letter-spacing: .12em; }
+.ritual-symbol { margin: 24px 0 15px; color: #a47e4d; font-family: var(--serif); font-size: 2rem; }
+.ritual-title { font-family: var(--serif); font-size: 1.45rem; letter-spacing: -.035em; color: #4a5b3e; }
+.ritual-description { max-width: 300px; margin-top: 8px; color: #85866e; font-size: .77rem; line-height: 1.65; }
+.ritual-arrow { position: absolute; right: 23px; top: 22px; color: #aa8653; transition: transform .25s; }
+.ritual-card:hover .ritual-arrow { transform: translate(3px,-3px); }
+
+/* Closing */
+.closing-section { position: relative; min-height: 650px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 120px var(--pad) 90px; overflow: hidden; text-align: center; background: #f1e8d4; }
+.closing-section::before { content: ""; position: absolute; width: 650px; height: 650px; border: 1px solid rgba(152,131,85,.16); border-radius: 50%; box-shadow: 0 0 0 45px rgba(152,131,85,.035),0 0 0 90px rgba(152,131,85,.025); }
+.closing-flower { position: relative; z-index: 1; width: 55px; height: 55px; display: grid; place-items: center; border: 1px solid rgba(166,133,81,.45); border-radius: 50%; color: #c29350; font-size: 1.6rem; animation: slow-spin 36s linear infinite; }
+.closing-section .section-index { margin: 25px 0 14px; }
+.closing-section h2 { position: relative; z-index: 1; font-size: clamp(3rem,6vw,5.6rem); }
+.closing-line { max-width: 475px; margin-top: 24px; color: #7c8068; font-size: .9rem; line-height: 1.8; }
+.back-to-top { display: inline-flex; gap: 12px; align-items: center; margin-top: 39px; padding: 11px 17px; border: 1px solid rgba(105,118,74,.3); color: #5c6c47; font-size: .75rem; transition: background .25s, transform .25s; }
+.back-to-top span { transition: transform .25s; }
+.back-to-top:hover { transform: translateY(-2px); background: rgba(255,255,255,.4); }
+.back-to-top:hover span { transform: translateY(-3px); }
+.site-footer { position: absolute; left: var(--pad); right: var(--pad); bottom: 24px; display: flex; justify-content: space-between; gap: 20px; color: #9b987e; font-size: .61rem; letter-spacing: .04em; }
+.site-footer span:first-child { color: #66754d; font-family: var(--serif); font-size: .86rem; }
+
+/* Dialog / authentication */
+.connect-dialog { width: min(510px,calc(100vw - 28px)); max-width: none; max-height: min(88vh,850px); margin: auto; padding: 0; overflow: auto; border: 1px solid rgba(103,116,75,.22); background: #f8f3e6; color: var(--ink); box-shadow: 0 32px 110px rgba(44,48,34,.25); }
+.connect-dialog::backdrop { background: rgba(38,43,31,.42); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); }
+.dialog-inner { position: relative; padding: 40px clamp(23px,6vw,48px) 30px; }
+.dialog-close { position: absolute; top: 15px; right: 17px; width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 50%; background: transparent; color: #777e62; font-size: 1.3rem; cursor: pointer; transition: transform .25s, background .25s; }
+.dialog-close:hover { transform: rotate(90deg); background: rgba(255,255,255,.5); }
+.dialog-flower { color: #c3924c; font-size: 2rem; }
+.dialog-inner .section-index { margin: 10px 0 12px; font-size: .59rem; }
+.dialog-inner h2 { font-size: clamp(2.4rem,7vw,3.3rem); }
+.dialog-copy, .demo-setup p { margin-top: 17px; color: #777b64; font-size: .82rem; line-height: 1.7; }
+.demo-setup { margin-top: 20px; padding: 15px 17px; background: rgba(223,225,202,.38); border: 1px solid rgba(103,116,75,.14); }
+.demo-setup p { margin: 0 0 11px; font-size: .76rem; }
+.demo-setup p:last-of-type { margin-bottom: 0; }
+.demo-setup code { padding: 2px 4px; background: rgba(255,255,255,.6); font-size: .72rem; }
+.dialog-link { display: inline-block; margin-top: 13px; color: #65754b; font-size: .76rem; }
+.auth-tabs { display: flex; gap: 19px; margin-top: 22px; border-bottom: 1px solid var(--line); }
+.auth-tab { position: relative; padding: 0 0 10px; border: 0; background: none; color: #92917a; font-size: .78rem; cursor: pointer; }
+.auth-tab.active { color: #506342; }
+.auth-tab.active::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: #829060; }
+.auth-form { padding-top: 5px; }
+.auth-form .field-label { margin-top: 16px; }
+.auth-message { min-height: 1.4em; margin-top: 10px; color: #987b50; font-size: .72rem; line-height: 1.55; }
+.invite-divider { display: flex; align-items: center; gap: 12px; margin: 18px 0; color: #aaa58c; font-size: .67rem; }
+.invite-divider::before, .invite-divider::after { content: ""; height: 1px; flex: 1; background: var(--line); }
+.invite-code-box { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 22px; padding: 15px 17px; background: #eee7d5; border: 1px dashed rgba(105,118,74,.35); }
+.invite-code-box span { color: #526345; font-family: var(--serif); font-size: 1.45rem; letter-spacing: .2em; }
+.invite-code-box button { border: 0; background: transparent; color: #9b7848; font-size: .72rem; cursor: pointer; }
+.signout-action { margin-top: 23px; }
+.privacy-foot { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--line); color: #aaa58c; font-size: .66rem; text-align: center; }
+
+/* Toast and flourish */
+.toast { position: fixed; z-index: 120; left: 50%; bottom: 25px; display: flex; align-items: center; gap: 10px; padding: 11px 17px 11px 12px; border: 1px solid rgba(92,110,66,.18); background: rgba(250,247,235,.96); box-shadow: 0 12px 35px rgba(44,48,34,.12); color: #5c6948; font-size: .75rem; opacity: 0; transform: translate(-50%,18px); pointer-events: none; transition: opacity .3s, transform .35s var(--ease); }
+.toast.is-visible { opacity: 1; transform: translate(-50%,0); }
+.toast-icon { width: 23px; height: 23px; display: grid; place-items: center; border-radius: 50%; background: #e0e6cf; color: #66764d; font-size: .76rem; }
+.toast.is-error .toast-icon { background: #f2ded1; color: #a75e44; }
+.petal-burst { position: fixed; z-index: 115; inset: 0; pointer-events: none; overflow: hidden; }
+.burst-petal { position: absolute; width: 10px; height: 17px; border-radius: 80% 5% 80% 5%; background: linear-gradient(145deg,#f2d18b,#d89a46); animation: burst-fly 1.4s ease-out forwards; }
+
+/* Motion / reveal */
+.reveal { opacity: 0; transform: translateY(22px); transition: opacity .8s var(--ease), transform .8s var(--ease); }
+.reveal.is-visible { opacity: 1; transform: translateY(0); }
+.reveal:nth-child(2) { transition-delay: .08s; }
+.reveal:nth-child(3) { transition-delay: .15s; }
+.reveal:nth-child(4) { transition-delay: .21s; }
+.is-clearing { animation: dissolve .38s ease forwards; }
+.error-shake { animation: nudge .35s ease; border-color: #bd765c !important; }
+.success-pop { animation: success-pop .42s cubic-bezier(.2,1.5,.4,1) both; }
+
+@keyframes line-rise { to { transform: translateY(0); opacity: 1; } }
+@keyframes halo-breathe { from { transform: scale(.95); opacity: .8; } to { transform: scale(1.06); opacity: 1; } }
+@keyframes stem-sway { 0%,100% { transform: rotate(-1.2deg); } 50% { transform: rotate(1.5deg); } }
+@keyframes bloom-sway { 0%,100% { transform: rotate(-2deg); } 50% { transform: rotate(2.3deg); } }
+@keyframes leaf-left { 0%,100% { transform: rotate(-2deg); } 50% { transform: rotate(4deg); } }
+@keyframes leaf-right { 0%,100% { transform: rotate(2deg); } 50% { transform: rotate(-4deg); } }
+@keyframes petal-open { 0% { transform: scaleY(.12); opacity: .25; } 70% { transform: scaleY(1.06); opacity: 1; } 100% { transform: scaleY(1); opacity: 1; } }
+@keyframes orbit-breathe { 0%,100% { transform: scale(.93); opacity: .7; } 50% { transform: scale(1.06); opacity: 1; } }
+@keyframes slow-spin { to { transform: rotate(360deg); } }
+@keyframes soft-reveal { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes note-arrive { from { opacity: 0; transform: translateY(12px) rotate(1deg); } to { opacity: 1; } }
+@keyframes dissolve { to { opacity: 0; transform: translateY(6px) scale(.99); filter: blur(2px); } }
+@keyframes nudge { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 50% { transform: translateX(4px); } 75% { transform: translateX(-2px); } }
+@keyframes success-pop { 0% { transform: scale(.9); } 65% { transform: scale(1.06); } 100% { transform: scale(1); } }
+@keyframes burst-fly { 0% { opacity: 1; transform: translate(0,0) rotate(0) scale(.8); } 100% { opacity: 0; transform: translate(var(--dx),var(--dy)) rotate(var(--rot)) scale(.35); } }
+
+/* Responsive */
+@media (max-width: 1050px) {
+  .hero-copy { width: 58%; }
+  .flower-stage { right: -2%; width: 52vw; }
+  .weather-layout { grid-template-columns: 1fr; }
+  .weather-board { padding-top: 35px; }
+  .daily-card { grid-template-columns: 85px 1fr; }
+  .daily-sun { width: 72px; height: 72px; font-size: 2.2rem; }
+  .daily-answer { grid-column: 2; }
+}
+@media (max-width: 760px) {
+  html { scroll-padding-top: 68px; }
+  .topbar { height: 66px; gap: 12px; }
+  .brand { font-size: .95rem; }
+  .brand-mark { width: 28px; height: 28px; }
+  .main-nav { display: none; }
+  .connect-button { margin-left: auto; padding: 8px 11px; font-size: .68rem; }
+  .hero { min-height: 830px; height: max(100svh,830px); align-items: flex-start; padding-top: 143px; }
+  .hero-copy { width: 100%; max-width: 570px; }
+  .hero-title { font-size: clamp(3.45rem,12vw,5.7rem); }
+  .hero-description { max-width: 330px; margin-top: 20px; font-size: .89rem; }
+  .sunrise-link { margin-top: 24px; }
+  .flower-stage { width: min(77vw,520px); height: 56%; right: -4%; bottom: -4%; opacity: .95; }
+  .flower-caption { right: 14%; bottom: 12%; font-size: 1rem; }
+  .hero-note { display: none; }
+  .hero-foot { bottom: 18px; }
+  .section { padding-top: 105px; padding-bottom: 105px; }
+  .weather-section { padding-top: 105px; }
+  .repair-steps { grid-template-columns: 1fr; }
+  .repair-step { min-height: auto; padding: 24px 0 29px; }
+  .repair-step + .repair-step { padding-left: 0; border-left: 0; border-top: 1px solid var(--line); }
+  .step-icon { margin: 17px 0 13px; }
+  .repair-step p { max-width: 500px; }
+  .repair-workbench { grid-template-columns: 1fr; }
+  .workbench-aside { min-height: 280px; }
+  .breath-orbit { width: 120px; height: 120px; left: auto; right: 4px; bottom: 12px; }
+  .breath-orbit i { inset: 38px; }
+  .phrase-list { grid-template-columns: 1fr; }
+  .phrase-list button { min-height: auto; padding: 18px 0; }
+  .phrase-list button + button { padding-left: 0; border-left: 0; border-top: 1px solid var(--line); }
+  .journal-heading { display: block; }
+  .journal-heading .section-intro { margin-top: 22px; }
+  .journal-layout { grid-template-columns: 1fr; }
+  .ritual-cards { grid-template-columns: 1fr; }
+  .ritual-card { min-height: 220px; }
+  .site-footer { flex-wrap: wrap; justify-content: center; bottom: 16px; }
+}
+@media (max-width: 500px) {
+  .topbar { padding: 0 17px; }
+  .connect-button { gap: 7px; }
+  .hero { min-height: 810px; height: max(100svh,810px); padding: 125px 22px 65px; }
+  .eyebrow { font-size: .55rem; margin-bottom: 24px; }
+  .hero-title { font-size: clamp(3.25rem,13.2vw,4.5rem); }
+  .flower-stage { width: 96vw; height: 51%; right: -13%; bottom: -3%; }
+  .flower-caption { right: 18%; bottom: 8%; font-size: .9rem; }
+  .hero-description { max-width: 290px; }
+  .hero-foot { left: 22px; font-size: .52rem; }
+  .section { padding-left: 22px; padding-right: 22px; }
+  h2 { font-size: clamp(2.65rem,12vw,3.7rem); }
+  .weather-compose, .journal-compose { padding: 22px 17px; }
+  .mood-grid { gap: 7px; }
+  .mood-choice { min-height: 59px; gap: 8px; padding: 8px 9px; font-size: .69rem; }
+  .mood-emoji { width: 23px; height: 23px; flex-basis: 23px; font-size: .9rem; }
+  .compose-actions { align-items: flex-start; flex-direction: column; }
+  .compose-actions .button { width: 100%; }
+  .board-heading { align-items: flex-start; flex-direction: column; gap: 11px; }
+  .people-weather { gap: 8px; }
+  .person-weather { min-height: 190px; padding: 13px 10px; }
+  .person-label { font-size: .68rem; }
+  .weather-empty { font-size: .95rem; }
+  .quote-break { min-height: 350px; }
+  .quote-text { font-size: 1.8rem; }
+  .repair-workbench { padding: 23px 17px; }
+  .repair-form-bottom, .journal-bottom { align-items: flex-start; flex-direction: column; }
+  .repair-form-bottom .button, .journal-bottom .button { width: 100%; }
+  .daily-card { grid-template-columns: 1fr; gap: 20px; padding: 24px 18px; }
+  .daily-sun { width: 65px; height: 65px; }
+  .daily-answer { grid-column: 1; }
+  .daily-actions { align-items: flex-start; flex-direction: column; }
+  .daily-actions .button { width: 100%; }
+  .site-footer { left: 20px; right: 20px; gap: 4px 13px; font-size: .55rem; }
+  .entry-meta { font-size: .55rem; }
+}
+@media (hover:none), (pointer:coarse) {
+  .tilt-card { transform: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  #fireflies { display: none; }
+  .reveal { opacity: 1; transform: none; }
+  .hero-line > span { transform: none; opacity: 1; }
+}
+
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script>window.SUNROOM_CONFIG = { supabaseUrl: "", supabaseAnonKey: "" };</script>
+  <script>
+(() => {
+  "use strict";
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const STORAGE_KEY = "little-sunroom:device-preview:v1";
+  const MOODS = {
+    angry: { label: "I’m angry", symbol: "⚡" },
+    upset: { label: "A little upset", symbol: "☁" },
+    overwhelmed: { label: "Overwhelmed", symbol: "〰" },
+    hungry: { label: "Hungry or tired", symbol: "🥐" },
+    missing: { label: "Missing you", symbol: "☾" },
+    space: { label: "I need some space", symbol: "🌿" },
+    reassurance: { label: "I need reassurance", symbol: "♡" },
+    good: { label: "Good, actually", symbol: "☀" },
+    talk: { label: "Ready to talk", symbol: "✿" }
+  };
+  const NOTE_LABELS = { good: "A little good thing", say: "Something I want you to know", remember: "A moment to keep", later: "Something for when we talk", repair: "A gentle repair note", ritual: "A small ritual" };
+
+  let localItems = readLocalItems();
+  let selectedMood = "", selectedNeed = "", toastTimer = 0;
+  let cloudClient = null, cloudConfigured = false, currentUser = null, currentSpace = null, roomChannel = null, authMode = "signin", cloudBusy = false;
+
+  function readLocalItems() {
+    try { const value = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); return Array.isArray(value) ? value : []; }
+    catch (_) { return []; }
+  }
+  function writeLocalItems() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(localItems.slice(0, 100))); }
+    catch (_) { showToast("This browser could not save locally. Try freeing a little storage.", true); }
+  }
+  function getItems() { return localItems; }
+  function authorId() { return currentUser ? currentUser.id : "device-you"; }
+  function cloudRoomReady() { return Boolean(cloudClient && currentUser && currentSpace?.space_id); }
+
+  function showToast(message, error = false) {
+    const toast = $("#toast");
+    $("#toastMessage").textContent = message;
+    toast.classList.toggle("is-error", error);
+    toast.classList.add("is-visible");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove("is-visible"), 3100);
+  }
+  function petalBurst(element) {
+    if (reduceMotion) return;
+    const root = $("#petalBurst"), rect = element.getBoundingClientRect();
+    const x = rect.left + rect.width / 2, y = rect.top + rect.height / 2;
+    for (let i = 0; i < 13; i++) {
+      const petal = document.createElement("span");
+      petal.className = "burst-petal";
+      petal.style.left = `${x}px`; petal.style.top = `${y}px`;
+      const angle = 2 * Math.PI * i / 13 + Math.random() * .25, distance = 35 + Math.random() * 72;
+      petal.style.setProperty("--dx", `${Math.cos(angle) * distance}px`);
+      petal.style.setProperty("--dy", `${Math.sin(angle) * distance - 18}px`);
+      petal.style.setProperty("--rot", `${Math.random() * 280 - 140}deg`);
+      root.appendChild(petal); setTimeout(() => petal.remove(), 1500);
+    }
+  }
+  function animateSaved(button) {
+    if (!button) return;
+    button.classList.remove("success-pop"); void button.offsetWidth; button.classList.add("success-pop"); petalBurst(button);
+  }
+  function setConnectionUI(mode) {
+    const dot = $("#connectionDot"), label = $("#connectButtonText");
+    dot.classList.toggle("is-connected", mode === "connected");
+    if (mode === "connected") { label.textContent = "Our space is connected"; $("#footerMode").textContent = "private shared space"; }
+    else if (mode === "signed-in") { label.textContent = "Finish setting up"; $("#footerMode").textContent = "account ready · room not connected"; }
+    else { label.textContent = "Connect our space"; $("#footerMode").textContent = "device preview"; }
+  }
+
+  function renderFlower() {
+    const back = $("#petals-back"), front = $("#petals-front"), dots = $("#seed-dots");
+    if (!back || back.childElementCount) return;
+    const NS = "http://www.w3.org/2000/svg";
+    const addPetal = (parent, i, count, inner) => {
+      const group = document.createElementNS(NS, "g"), path = document.createElementNS(NS, "path");
+      group.setAttribute("transform", `translate(230 180) rotate(${360 * i / count + (inner ? 7 : 0)})`);
+      path.setAttribute("d", inner ? "M0 7 C-20 -17 -21 -61 0 -91 C21 -60 20 -17 0 7Z" : "M0 5 C-27 -24 -28 -77 0 -119 C27 -78 27 -24 0 5Z");
+      path.setAttribute("fill", inner ? (i % 3 ? "#e8a644" : "#f4c66b") : (i % 4 ? "url(#petalGold)" : "url(#petalLight)"));
+      path.setAttribute("stroke", inner ? "#d89539" : "#efc16a"); path.setAttribute("stroke-width", inner ? ".8" : "1.1");
+      path.setAttribute("class", "petal-shape"); path.style.animationDelay = `${.12 + i * .045 + (inner ? .12 : 0)}s`;
+      group.appendChild(path); parent.appendChild(group);
+    };
+    for (let i = 0; i < 24; i++) addPetal(back, i, 24, false);
+    for (let i = 0; i < 18; i++) addPetal(front, i, 18, true);
+    for (let i = 0; i < 58; i++) {
+      const angle = i * 2.3999632297, radius = 8 + Math.sqrt(i / 58) * 42;
+      const circle = document.createElementNS(NS, "circle");
+      circle.setAttribute("cx", (230 + Math.cos(angle) * radius).toFixed(2));
+      circle.setAttribute("cy", (180 + Math.sin(angle) * radius).toFixed(2));
+      circle.setAttribute("r", (1 + (i % 3) * .36).toFixed(2)); dots.appendChild(circle);
+    }
+  }
+
+  function setupFireflies() {
+    const canvas = $("#fireflies");
+    if (!canvas || reduceMotion) return;
+    const ctx = canvas.getContext("2d", { alpha: true });
+    if (!ctx) return;
+    let w = 0, h = 0, dpr = 1, frame = 0, particles = [];
+    const resize = () => {
+      dpr = Math.min(devicePixelRatio || 1, 1.7); w = innerWidth; h = innerHeight;
+      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      particles = Array.from({ length: Math.min(48, Math.round(w * h / 21000)) }, () => ({ x: Math.random() * w, y: Math.random() * h, r: .6 + Math.random() * 1.5, vx: (Math.random() - .5) * .18, vy: -.1 - Math.random() * .12, phase: Math.random() * 6.28, speed: .45 + Math.random() * .8 }));
+    };
+    resize(); addEventListener("resize", resize, { passive: true });
+    const draw = (time) => {
+      ctx.clearRect(0, 0, w, h);
+      particles.forEach(p => {
+        p.x += p.vx; p.y += p.vy;
+        if (p.y < -8) { p.y = h + 8; p.x = Math.random() * w; }
+        if (p.x < -8) p.x = w + 8; if (p.x > w + 8) p.x = -8;
+        ctx.globalAlpha = .18 + .48 * (.5 + .5 * Math.sin(time * .0007 * p.speed + p.phase));
+        ctx.fillStyle = "#fff7d9"; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.28); ctx.fill();
+      });
+      ctx.globalAlpha = 1; frame = requestAnimationFrame(draw);
+    };
+    frame = requestAnimationFrame(draw);
+    addEventListener("pagehide", () => cancelAnimationFrame(frame), { once: true });
+  }
+
+  function setupMotion() {
+    const reveals = $$(".reveal");
+    if (reduceMotion || !("IntersectionObserver" in window)) reveals.forEach(el => el.classList.add("is-visible"));
+    else {
+      const observer = new IntersectionObserver((entries, instance) => entries.forEach(entry => {
+        if (entry.isIntersecting) { entry.target.classList.add("is-visible"); instance.unobserve(entry.target); }
+      }), { threshold: .12, rootMargin: "0px 0px -4% 0px" });
+      reveals.forEach(el => observer.observe(el));
+    }
+    let ticking = false;
+    addEventListener("scroll", () => {
+      if (ticking) return; ticking = true;
+      requestAnimationFrame(() => {
+        const max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+        $("#readingProgress").style.transform = `scaleX(${Math.min(1, Math.max(0, scrollY / max))})`;
+        $("#topbar").classList.toggle("is-scrolled", scrollY > 28);
+        const flower = $(".flower-stage");
+        if (flower && !reduceMotion && innerWidth > 760) flower.style.marginTop = `${Math.min(28, scrollY * .035)}px`;
+        ticking = false;
+      });
+    }, { passive: true });
+    if (matchMedia("(hover:hover) and (pointer:fine)").matches && !reduceMotion) {
+      $$(".tilt-card").forEach(card => {
+        card.addEventListener("pointermove", event => {
+          const rect = card.getBoundingClientRect(), x = (event.clientX - rect.left) / rect.width - .5, y = (event.clientY - rect.top) / rect.height - .5;
+          card.style.transform = `perspective(900px) rotateY(${x * 2.5}deg) rotateX(${-y * 2.5}deg) translateY(-2px)`;
+        });
+        card.addEventListener("pointerleave", () => { card.style.transform = ""; });
+      });
+    }
+  }
+
+  function latestMood(id) {
+    return getItems().filter(item => item.kind === "mood" && item.author_id === id)
+      .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+      .find(item => !item.expires_at || new Date(item.expires_at).getTime() > Date.now()) || null;
+  }
+  function relativeTime(value) {
+    const mins = Math.max(0, Math.floor((Date.now() - new Date(value).getTime()) / 60000));
+    if (mins < 1) return "just now"; if (mins < 60) return `${mins} min ago`;
+    const hours = Math.floor(mins / 60); if (hours < 24) return `${hours} ${hours === 1 ? "hour" : "hours"} ago`;
+    return new Date(value).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  }
+  function renderMoodCard(side, item) {
+    const empty = $(`#${side}WeatherEmpty`), current = $(`#${side}WeatherCurrent`);
+    if (!item || item.data?.cleared || !MOODS[item.data?.mood]) { empty.hidden = false; current.hidden = true; current.replaceChildren(); return; }
+    const mood = MOODS[item.data.mood]; empty.hidden = true; current.hidden = false; current.replaceChildren();
+    const title = document.createElement("strong"); title.className = "mood-big"; title.textContent = `${mood.symbol}  ${mood.label}`;
+    const need = document.createElement("span"); need.className = "need-line"; need.textContent = item.data.need ? `Would help: ${item.data.need}` : "No particular thing needed right now";
+    current.append(title, need);
+    if (item.data.note) { const note = document.createElement("p"); note.className = "mood-note"; note.textContent = item.data.note; current.append(note); }
+    const time = document.createElement("span"); time.className = "time-line"; time.textContent = `${cloudRoomReady() ? "Shared" : "Saved on this device"} ${relativeTime(item.created_at)} · stops showing after 12 hours`; current.append(time);
+  }
+  function renderMoods() {
+    renderMoodCard("my", latestMood(authorId()));
+    let other = null;
+    if (cloudRoomReady()) other = getItems().filter(item => item.kind === "mood" && item.author_id !== authorId())
+      .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+      .find(item => !item.expires_at || new Date(item.expires_at).getTime() > Date.now()) || null;
+    renderMoodCard("their", other);
+  }
+
+  function renderEntries(loading = false) {
+    const list = $("#entryList"); list.replaceChildren();
+    if (loading) {
+      for (let i = 0; i < 2; i++) {
+        const row = document.createElement("div"); row.className = "journal-entry"; row.style.minHeight = "86px"; row.style.opacity = ".45";
+        row.innerHTML = '<div style="height:8px;width:32%;background:#ddd8c5;border-radius:8px;margin-bottom:16px"></div><div style="height:13px;width:83%;background:#e5dfcd;border-radius:8px"></div>'; list.append(row);
+      }
+      return;
+    }
+    const entries = getItems().filter(item => item.kind !== "mood" && (item.visibility !== "private" || item.author_id === authorId()))
+      .sort((a, b) => new Date(b.created_at) - new Date(a.created_at)).slice(0, 7);
+    $("#entryCount").textContent = `${entries.length} ${entries.length === 1 ? "note" : "notes"}`;
+    if (!entries.length) {
+      const empty = document.createElement("div"); empty.className = "empty-shelf";
+      empty.innerHTML = '<span>✳</span><p>Your first little note can live here.</p><small>Nothing needs to be perfect to be worth keeping.</small>';
+      list.append(empty); return;
+    }
+    entries.forEach((entry, index) => {
+      const card = document.createElement("article"); card.className = "journal-entry"; card.style.animationDelay = `${index * 55}ms`;
+      const meta = document.createElement("div"); meta.className = "entry-meta";
+      const kind = document.createElement("span"); kind.className = "entry-kind"; kind.textContent = NOTE_LABELS[entry.kind] || "A little note";
+      const date = document.createElement("time"); date.textContent = new Date(entry.created_at).toLocaleDateString(undefined, { month: "short", day: "numeric" }); meta.append(kind, date);
+      const text = document.createElement("p"); text.className = "entry-text"; text.textContent = entry.data?.text || entry.data?.answer || "A note, kept gently.";
+      const author = document.createElement("span"); author.className = "entry-author";
+      const visibilityLabel = entry.visibility === "private" ? "only you can see this" : (cloudRoomReady() ? "shared with both" : "sharing not connected yet");
+      author.textContent = `${entry.author_id === authorId() ? "From you" : "From your person"} · ${visibilityLabel}`;
+      card.append(meta, text, author); list.append(card);
+    });
+  }
+  function renderAll() { renderMoods(); renderEntries(); }
+
+  async function saveItem(kind, data, visibility = "shared", expiresAt = null) {
+    const entry = { id: (window.crypto && window.crypto.randomUUID) ? window.crypto.randomUUID() : `local-${Date.now()}`, kind, author_id: authorId(), visibility, data, created_at: new Date().toISOString(), expires_at: expiresAt };
+    if (cloudRoomReady()) {
+      const { error } = await cloudClient.from("space_items").insert({ space_id: currentSpace.space_id, author_id: currentUser.id, kind, visibility, data, expires_at: expiresAt });
+      if (error) { console.error("Sync error:", error.message); showToast("That didn’t sync. Try again in a moment.", true); return false; }
+      await loadCloudItems(false);
+    } else {
+      localItems.unshift(entry); localItems = localItems.slice(0, 100); writeLocalItems();
+    }
+    renderAll(); return true;
+  }
+  async function loadCloudItems(showLoading = true) {
+    if (!cloudRoomReady()) return;
+    if (showLoading) renderEntries(true);
+    const { data, error } = await cloudClient.from("space_items").select("id,space_id,author_id,kind,visibility,data,created_at,expires_at")
+      .eq("space_id", currentSpace.space_id).order("created_at", { ascending: false }).limit(80);
+    if (error) { console.error("Load error:", error.message); showToast("Couldn’t load your shared notes. Check the database setup.", true); renderAll(); return; }
+    localItems = Array.isArray(data) ? data : []; renderAll();
+  }
+
+  function selectMood(key) {
+    selectedMood = key;
+    $$(".mood-choice").forEach(button => button.classList.toggle("is-selected", button.dataset.mood === key));
+    $("#supportPanel").hidden = false;
+    $("#supportPanel").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "nearest" });
+  }
+  function selectNeed(value) {
+    selectedNeed = value;
+    $$("#supportChoices button").forEach(button => button.classList.toggle("is-selected", button.dataset.need === value));
+  }
+
+  async function handleSaveMood() {
+    if (!selectedMood) {
+      $("#moodChoices").classList.add("error-shake"); setTimeout(() => $("#moodChoices").classList.remove("error-shake"), 400);
+      showToast("Choose the feeling that comes closest first.", true); return;
+    }
+    const expires = new Date(Date.now() + 12 * 60 * 60 * 1000).toISOString();
+    const note = $("#moodNote").value.trim();
+    if (!await saveItem("mood", { mood: selectedMood, need: selectedNeed, note }, "shared", expires)) return;
+    $("#moodNote").classList.add("is-clearing");
+    setTimeout(() => { $("#moodNote").value = ""; $("#moodNote").classList.remove("is-clearing"); }, 350);
+    showToast(cloudRoomReady() ? "Your weather has reached your shared space." : "Your check-in is saved on this device.");
+    animateSaved($("#saveMood"));
+  }
+
+  async function handleRepairSubmit(event) {
+    event.preventDefault();
+    const fields = ["#repairFeeling", "#repairNeed", "#repairNext"].map(selector => $(selector).value.trim());
+    const labels = ["What I’m feeling", "What I want you to understand", "What could help next"];
+    const text = fields.map((value, index) => value ? `${labels[index]}: ${value}` : "").filter(Boolean).join("\n\n");
+    if (!text) {
+      $("#repairForm").classList.add("error-shake"); setTimeout(() => $("#repairForm").classList.remove("error-shake"), 400);
+      showToast("Start with just one thing you’re feeling.", true); return;
+    }
+    const visibility = $("#repairVisibility").value;
+    if (!await saveItem("repair", { text }, visibility)) return;
+    $("#repairForm").reset();
+    showToast(visibility === "shared" ? (cloudRoomReady() ? "Your repair note is shared gently." : "Saved here. Connect your space to share it.") : "Your private draft is saved.");
+    animateSaved($("#repairForm button[type='submit']"));
+  }
+
+  async function handleJournalSubmit(event) {
+    event.preventDefault();
+    const field = $("#journalText"), text = field.value.trim();
+    if (!text) {
+      field.classList.add("error-shake"); setTimeout(() => field.classList.remove("error-shake"), 400);
+      showToast("Leave a small line before saving.", true); return;
+    }
+    const kind = $("#journalKind").value, visibility = $("#journalVisibility").value;
+    if (!await saveItem(kind, { text }, visibility)) return;
+    field.classList.add("is-clearing");
+    setTimeout(() => { field.value = ""; field.classList.remove("is-clearing"); }, 350);
+    showToast(visibility === "shared" ? (cloudRoomReady() ? "A little thing has been added to your shared shelf." : "Saved here. Connect your space to share it.") : "Kept just for you.");
+    animateSaved($("#journalForm button[type='submit']"));
+  }
+
+  async function handleRitualSubmit(event) {
+    event.preventDefault();
+    const field = $("#ritualAnswer"), answer = field.value.trim();
+    if (!answer) {
+      field.classList.add("error-shake"); setTimeout(() => field.classList.remove("error-shake"), 400);
+      showToast("A word or two is enough to begin.", true); return;
+    }
+    const visibility = $("#ritualVisibility").value;
+    const text = `${$("#dailyPrompt").textContent}\n\n${answer}`;
+    if (!await saveItem("ritual", { text }, visibility)) return;
+    $("#ritualForm").reset(); showToast(cloudRoomReady() ? "A little bridge has been left here." : "Saved here. Connect your space to share it.");
+    animateSaved($("#ritualForm button[type='submit']"));
+  }
+
+  function openDialog() {
+    const dialog = $("#connectDialog");
+    if (!dialog.open) dialog.showModal();
+    updateDialogView();
+  }
+  function updateDialogView() {
+    $("#demoSetup").hidden = cloudConfigured;
+    $("#cloudAuth").hidden = !cloudConfigured || Boolean(currentUser);
+    $("#spaceSetup").hidden = !cloudConfigured || !currentUser || Boolean(currentSpace);
+    $("#connectedView").hidden = !cloudConfigured || !currentUser || !currentSpace;
+    if (currentSpace) $("#roomCode").textContent = currentSpace.invite_code || "CONNECTED";
+  }
+  function authMessage(message, error = false) {
+    const target = $("#authMessage"); target.textContent = message; target.style.color = error ? "#a75e44" : "#987b50";
+  }
+  function spaceMessage(message, error = false) {
+    const target = $("#spaceMessage"); target.textContent = message; target.style.color = error ? "#a75e44" : "#987b50";
+  }
+  function setAuthMode(mode) {
+    authMode = mode;
+    $$(".auth-tab").forEach(tab => tab.classList.toggle("active", tab.dataset.authMode === mode));
+    $("#authSubmit").innerHTML = mode === "signin" ? 'Sign in <span>↗</span>' : 'Create account <span>↗</span>';
+    $("#authPassword").setAttribute("autocomplete", mode === "signin" ? "current-password" : "new-password");
+    authMessage("");
+  }
+
+  async function loadMySpace() {
+    const { data, error } = await cloudClient.rpc("my_space");
+    if (error) { console.error("my_space RPC:", error.message); spaceMessage("The database setup is not complete yet. Run supabase/schema.sql, then sign in again.", true); return null; }
+    return Array.isArray(data) ? (data[0] || null) : (data || null);
+  }
+  async function afterLogin(user) {
+    currentUser = user; setConnectionUI("signed-in");
+    const room = await loadMySpace(); currentSpace = room;
+    if (room) {
+      setConnectionUI("connected"); updateDialogView(); subscribeToRoom(); await loadCloudItems(true); showToast("Your little sunroom is connected.");
+    } else {
+      updateDialogView(); spaceMessage("Create a room first, then share the code with your person.");
+    }
+  }
+  function subscribeToRoom() {
+    if (!cloudRoomReady()) return;
+    if (roomChannel) cloudClient.removeChannel(roomChannel);
+    roomChannel = cloudClient.channel(`sunroom-${currentSpace.space_id}`)
+      .on("postgres_changes", { event: "*", schema: "public", table: "space_items", filter: `space_id=eq.${currentSpace.space_id}` }, () => loadCloudItems(false))
+      .subscribe();
+  }
+  async function handleAuthSubmit(event) {
+    event.preventDefault(); if (!cloudClient || cloudBusy) return;
+    const email = $("#authEmail").value.trim(), password = $("#authPassword").value;
+    cloudBusy = true; $("#authSubmit").disabled = true; authMessage(authMode === "signin" ? "Opening the door…" : "Making your account…");
+    try {
+      if (authMode === "signup") {
+        const { data, error } = await cloudClient.auth.signUp({ email, password }); if (error) throw error;
+        if (!data.session) authMessage("Check your email for the confirmation link. Once confirmed, come back and sign in.");
+        else await afterLogin(data.user);
+      } else {
+        const { data, error } = await cloudClient.auth.signInWithPassword({ email, password }); if (error) throw error; await afterLogin(data.user);
+      }
+    } catch (error) { authMessage(error.message || "Couldn’t sign in. Please try again.", true); }
+    finally { cloudBusy = false; $("#authSubmit").disabled = false; }
+  }
+  async function handleCreateSpace() {
+    if (!cloudClient || !currentUser || cloudBusy) return;
+    cloudBusy = true; $("#createSpaceButton").disabled = true; spaceMessage("Making a little room…");
+    try {
+      const { data, error } = await cloudClient.rpc("create_space"); if (error) throw error;
+      currentSpace = Array.isArray(data) ? data[0] : data;
+      if (!currentSpace?.space_id) throw new Error("The room was created, but its details could not be read. Try signing in again.");
+      setConnectionUI("connected"); updateDialogView(); subscribeToRoom(); await loadCloudItems(false); showToast("Your sunroom is ready. Share the code with your person.");
+    } catch (error) { spaceMessage(error.message || "Couldn’t create the room.", true); }
+    finally { cloudBusy = false; $("#createSpaceButton").disabled = false; }
+  }
+  async function handleJoinSpace() {
+    if (!cloudClient || !currentUser || cloudBusy) return;
+    const code = $("#inviteCode").value.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (code.length !== 8) {
+      $("#inviteCode").classList.add("error-shake"); setTimeout(() => $("#inviteCode").classList.remove("error-shake"), 400);
+      spaceMessage("The invite code should be 8 characters.", true); return;
+    }
+    cloudBusy = true; $("#joinSpaceButton").disabled = true; spaceMessage("Finding your shared space…");
+    try {
+      const { data, error } = await cloudClient.rpc("join_space", { p_invite_code: code }); if (error) throw error;
+      currentSpace = await loadMySpace() || { space_id: data, invite_code: code };
+      setConnectionUI("connected"); updateDialogView(); subscribeToRoom(); await loadCloudItems(false); showToast("You’re in. A little closer already.");
+    } catch (error) { spaceMessage(error.message || "That code didn’t work. Check it with your person.", true); }
+    finally { cloudBusy = false; $("#joinSpaceButton").disabled = false; }
+  }
+  async function handleSignOut() {
+    if (!cloudClient) return;
+    if (roomChannel) cloudClient.removeChannel(roomChannel); roomChannel = null;
+    await cloudClient.auth.signOut(); currentUser = null; currentSpace = null; localItems = readLocalItems();
+    setConnectionUI("preview"); updateDialogView(); renderAll(); showToast("Signed out. Your device notes are still here.");
+  }
+  async function copyText(text) {
+    try { await navigator.clipboard.writeText(text); showToast("Copied. Send it when you’re ready."); }
+    catch (_) { showToast("Copy wasn’t available here. You can select the text instead.", true); }
+  }
+
+  function setDailyPrompt() {
+    const prompts = [
+      "What ordinary thing made today a little lighter?", "What is one thing you wish I could have seen today?",
+      "When did you feel most like yourself today?", "What small thing are you looking forward to?",
+      "What would make tomorrow feel a little kinder?", "What song would you put underneath today?",
+      "What is something I did recently that stayed with you?"
+    ];
+    $("#dailyPrompt").textContent = prompts[Math.floor(Date.now() / 86400000) % prompts.length];
+  }
+
+  function bindEvents() {
+    $$(".mood-choice").forEach(button => button.addEventListener("click", () => selectMood(button.dataset.mood)));
+    $$("#supportChoices button").forEach(button => button.addEventListener("click", () => selectNeed(button.dataset.need)));
+    $("#saveMood").addEventListener("click", handleSaveMood);
+    $("#repairForm").addEventListener("submit", handleRepairSubmit);
+    $("#journalForm").addEventListener("submit", handleJournalSubmit);
+    $("#ritualForm").addEventListener("submit", handleRitualSubmit);
+
+    $$('[data-fill]').forEach(button => button.addEventListener("click", () => {
+      const templates = {
+        pause: ["I need a little time to settle, but I do want to come back to this. Can we choose a time that works for both of us?", "", ""],
+        impact: ["When that happened, I felt… I know that may not be what you intended, but that’s how it landed for me.", "I want you to understand that…", "It would help if we could…"],
+        next: ["I care about getting this right with you.", "What I need most is…", "One small thing we could try next time is…"]
+      };
+      const values = templates[button.dataset.fill] || templates.pause;
+      ["#repairFeeling", "#repairNeed", "#repairNext"].forEach((selector, index) => { $(selector).value = values[index]; });
+      $("#repairVisibility").value = "private";
+      $("#repairWorkbench").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
+      setTimeout(() => $("#repairFeeling").focus({ preventScroll: true }), 350);
+    }));
+    $$('[data-copy]').forEach(button => button.addEventListener("click", () => copyText(button.dataset.copy)));
+    $$('[data-ritual]').forEach(button => button.addEventListener("click", () => {
+      const prompts = { song: "A song I want to send you today: ", ordinary: "A small window into my day: ", time: "A little pocket of time I’d love us to keep: " };
+      $("#ritualAnswer").value = prompts[button.dataset.ritual] || "A small thing from today: ";
+      $("#ritualForm").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" }); $("#ritualAnswer").focus();
+    }));
+
+    $("#connectButton").addEventListener("click", openDialog);
+    $("#closeDialog").addEventListener("click", () => $("#connectDialog").close());
+    $("#connectDialog").addEventListener("click", event => { if (event.target === $("#connectDialog")) $("#connectDialog").close(); });
+    $$(".auth-tab").forEach(tab => tab.addEventListener("click", () => setAuthMode(tab.dataset.authMode)));
+    $("#authForm").addEventListener("submit", handleAuthSubmit);
+    $("#createSpaceButton").addEventListener("click", handleCreateSpace);
+    $("#joinSpaceButton").addEventListener("click", handleJoinSpace);
+    $("#copyRoomCode").addEventListener("click", () => copyText(currentSpace?.invite_code || $("#roomCode").textContent));
+    $("#signOutButton").addEventListener("click", handleSignOut);
+  }
+
+  async function initCloud() {
+    const config = window.SUNROOM_CONFIG || {}, url = String(config.supabaseUrl || "").trim(), key = String(config.supabaseAnonKey || "").trim();
+    cloudConfigured = Boolean(url.startsWith("https://") && key.length > 20 && window.supabase?.createClient);
+    if (!cloudConfigured) { setConnectionUI("preview"); updateDialogView(); renderAll(); return; }
+    try {
+      cloudClient = window.supabase.createClient(url, key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+      const { data, error } = await cloudClient.auth.getSession(); if (error) throw error;
+      if (data.session?.user) await afterLogin(data.session.user); else setConnectionUI("preview");
+      cloudClient.auth.onAuthStateChange((event, session) => {
+        if (event === "SIGNED_OUT") {
+          currentUser = null; currentSpace = null; localItems = readLocalItems(); setConnectionUI("preview"); renderAll(); updateDialogView();
+        } else if (session?.user && !currentUser) setTimeout(() => afterLogin(session.user), 0);
+      });
+    } catch (error) {
+      console.error("Cloud setup error:", error.message); cloudConfigured = false; cloudClient = null;
+      setConnectionUI("preview"); updateDialogView(); showToast("Cloud setup needs a quick check. Device preview is still available.", true);
+    }
+    updateDialogView(); if (!cloudRoomReady()) renderAll();
+  }
+
+  function init() {
+    renderFlower(); setupFireflies(); setupMotion(); setDailyPrompt(); bindEvents(); renderAll(); initCloud();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, { once: true });
+  else init();
+})();
+
+  </script>
+</head>
+<body>
+  <div class="paper-grain" aria-hidden="true"></div>
+  <div class="ambient-glow glow-one" aria-hidden="true"></div>
+  <div class="ambient-glow glow-two" aria-hidden="true"></div>
+  <canvas id="fireflies" aria-hidden="true"></canvas>
+
+  <header class="topbar" id="topbar">
+    <a class="brand" href="#home" aria-label="Little Sunroom, home">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 36 36"><path d="M18 30V15"/><path d="M18 23c-7 1-10-2-10-7 6 0 9 2 10 7Z"/><path d="M18 26c7 1 10-2 10-7-6 0-9 2-10 7Z"/><circle cx="18" cy="9" r="3.2"/></svg></span>
+      <span>little sunroom</span>
+    </a>
+
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="#weather">Weather</a>
+      <a href="#repair">When it’s hard</a>
+      <a href="#journal">Journal</a>
+      <a href="#rituals">Little rituals</a>
+    </nav>
+
+    <button class="connect-button" id="connectButton" type="button">
+      <span class="connection-dot" id="connectionDot"></span>
+      <span id="connectButtonText">Connect our space</span>
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M10 5l5 5-5 5"/></svg>
+    </button>
+    <div class="reading-progress" id="readingProgress" aria-hidden="true"></div>
+  </header>
+
+  <main>
+    <section class="hero" id="home" aria-labelledby="hero-title">
+      <div class="hero-sky" aria-hidden="true">
+        <div class="sun-halo"></div>
+        <div class="sun-disc"></div>
+        <div class="distant-hill hill-back"></div>
+        <div class="distant-hill hill-mid"></div>
+        <div class="distant-hill hill-front"></div>
+      </div>
+
+      <div class="hero-copy">
+        <p class="eyebrow reveal"><span class="eyebrow-line"></span> A little corner of the world, just for us</p>
+        <h1 id="hero-title" class="hero-title">
+          <span class="hero-line"><span>Even from</span></span>
+          <span class="hero-line hero-line-italic"><span>far away,</span></span>
+          <span class="hero-line"><span>we can meet here.</span></span>
+        </h1>
+        <p class="hero-description reveal">For the days when words come easily, and the days when they don’t. No perfect sentences needed. Just a place to find each other again.</p>
+        <a class="sunrise-link reveal" href="#weather">
+          <span class="sunrise-icon" aria-hidden="true">↓</span>
+          <span>Come in, take your time</span>
+        </a>
+      </div>
+
+      <div class="flower-stage" aria-label="An animated sunflower swaying gently in a warm breeze">
+        <div class="flower-light" aria-hidden="true"></div>
+        <svg class="sunflower" id="sunflower" viewBox="0 0 460 590" role="img" aria-labelledby="flowerTitle flowerDesc">
+          <title id="flowerTitle">A sunflower in a gentle breeze</title>
+          <desc id="flowerDesc">Golden petals open around a warm brown centre, above a curved green stem and two leaves.</desc>
+          <defs>
+            <linearGradient id="petalGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0ad"/><stop offset=".45" stop-color="#f4bc51"/><stop offset="1" stop-color="#d98a32"/></linearGradient>
+            <linearGradient id="petalLight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1bb"/><stop offset="1" stop-color="#e9a640"/></linearGradient>
+            <radialGradient id="seedCore" cx="43%" cy="35%"><stop offset="0" stop-color="#95602c"/><stop offset=".68" stop-color="#69401f"/><stop offset="1" stop-color="#3e2a1a"/></radialGradient>
+            <linearGradient id="stemGreen" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#526b38"/><stop offset=".5" stop-color="#82924c"/><stop offset="1" stop-color="#425b35"/></linearGradient>
+            <filter id="flowerShadow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="13"/></filter>
+          </defs>
+          <ellipse cx="229" cy="550" rx="84" ry="13" fill="#4b5337" opacity=".14" filter="url(#flowerShadow)"/>
+          <path class="stem" d="M231 187 C224 280 249 364 227 555" fill="none" stroke="url(#stemGreen)" stroke-width="13" stroke-linecap="round"/>
+          <path class="stem-highlight" d="M229 220 C226 300 241 390 228 530" fill="none" stroke="#b2b477" stroke-width="2.2" opacity=".55" stroke-linecap="round"/>
+          <g class="leaf leaf-left"><path d="M225 383 C167 315 88 321 77 363 C94 421 160 431 225 383Z" fill="#6e8548"/><path d="M105 365 C146 371 184 378 222 384" fill="none" stroke="#bdc184" stroke-width="2" opacity=".75"/><path d="M155 376l-16 25M183 381l-7 20" stroke="#bdc184" stroke-width="1.5" opacity=".6"/></g>
+          <g class="leaf leaf-right"><path d="M231 458 C293 399 363 413 377 454 C352 507 286 509 231 458Z" fill="#788b4b"/><path d="M362 451 C316 454 277 456 234 459" fill="none" stroke="#c2c58a" stroke-width="2" opacity=".7"/><path d="M314 455l14 27M282 458l7 25" stroke="#c2c58a" stroke-width="1.5" opacity=".55"/></g>
+          <g id="bloom" class="bloom">
+            <ellipse cx="230" cy="184" rx="95" ry="103" fill="#d58e35" opacity=".13" filter="url(#flowerShadow)"/>
+            <g id="petals-back"></g>
+            <g id="petals-front"></g>
+            <circle cx="230" cy="183" r="57" fill="#51351f" opacity=".5"/>
+            <circle cx="230" cy="180" r="53" fill="url(#seedCore)" stroke="#b17a3e" stroke-width="2"/>
+            <g id="seed-dots" opacity=".62"></g>
+            <path d="M204 151c12-12 28-15 42-9" fill="none" stroke="#d5a365" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+          </g>
+        </svg>
+        <span class="flower-caption">a small reminder that things can grow gently</span>
+      </div>
+
+      <div class="hero-foot reveal"><span>01</span><span class="hero-foot-rule"></span><span>Scroll at your own pace</span></div>
+      <div class="hero-note" aria-hidden="true">with a little light, always</div>
+    </section>
+
+    <section class="section weather-section" id="weather" aria-labelledby="weather-title">
+      <div class="section-heading reveal">
+        <p class="section-index">01 / THE WEATHER WITHIN</p>
+        <h2 id="weather-title">How is it sitting<br><em>with you today?</em></h2>
+        <p class="section-intro">You don’t have to explain it perfectly. Pick what feels closest. You can change it whenever you need to.</p>
+      </div>
+
+      <div class="weather-layout">
+        <div class="weather-compose panel reveal tilt-card">
+          <div class="panel-topline"><span>YOUR CHECK-IN</span><span class="soft-sun">✳</span></div>
+          <p class="prompt-label">Right now, I feel…</p>
+          <div class="mood-grid" id="moodChoices">
+            <button class="mood-choice" type="button" data-mood="angry"><span class="mood-emoji">⚡</span><span>I’m angry</span></button>
+            <button class="mood-choice" type="button" data-mood="upset"><span class="mood-emoji">☁</span><span>A little upset</span></button>
+            <button class="mood-choice" type="button" data-mood="overwhelmed"><span class="mood-emoji">〰</span><span>Overwhelmed</span></button>
+            <button class="mood-choice" type="button" data-mood="hungry"><span class="mood-emoji">🥐</span><span>Hungry or tired</span></button>
+            <button class="mood-choice" type="button" data-mood="missing"><span class="mood-emoji">☾</span><span>Missing you</span></button>
+            <button class="mood-choice" type="button" data-mood="space"><span class="mood-emoji">🌿</span><span>I need some space</span></button>
+            <button class="mood-choice" type="button" data-mood="reassurance"><span class="mood-emoji">♡</span><span>I need reassurance</span></button>
+            <button class="mood-choice" type="button" data-mood="good"><span class="mood-emoji">☀</span><span>Good, actually</span></button>
+            <button class="mood-choice" type="button" data-mood="talk"><span class="mood-emoji">✿</span><span>Ready to talk</span></button>
+          </div>
+          <div class="support-panel" id="supportPanel" hidden>
+            <div class="support-divider"></div>
+            <p class="prompt-label">And what would help?</p>
+            <div class="support-choices" id="supportChoices">
+              <button type="button" data-need="Just listen">Just listen</button>
+              <button type="button" data-need="A little reassurance">Reassurance</button>
+              <button type="button" data-need="Help me think it through">Help me think</button>
+              <button type="button" data-need="A little distraction">A distraction</button>
+              <button type="button" data-need="Some quiet time">Quiet time</button>
+            </div>
+            <label class="field-label" for="moodNote">Anything else you want them to know? <span>optional</span></label>
+            <textarea id="moodNote" rows="2" maxlength="240" placeholder="A few words are enough…"></textarea>
+            <div class="compose-actions">
+              <span class="micro-note">Shared with your person · stops showing after 12 hours</span>
+              <button class="button button-primary" id="saveMood" type="button">Share my check-in <span>↗</span></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="weather-board reveal">
+          <div class="board-heading"><div><p class="section-index">A SMALL WINDOW INTO EACH OTHER</p><h3>Where we are, right now.</h3></div><span class="live-mark"><i></i> LIVE, WHEN CONNECTED</span></div>
+          <div class="people-weather" id="peopleWeather">
+            <article class="person-weather" id="myWeatherCard">
+              <div class="person-top"><span class="avatar avatar-you">you</span><span class="person-label">Your side</span></div>
+              <div class="weather-empty" id="myWeatherEmpty">Your weather will appear here when you check in.</div>
+              <div class="weather-current" id="myWeatherCurrent" hidden></div>
+            </article>
+            <article class="person-weather" id="theirWeatherCard">
+              <div class="person-top"><span class="avatar avatar-them">♡</span><span class="person-label">Your person</span></div>
+              <div class="weather-empty" id="theirWeatherEmpty">When they choose to share, you’ll see it here. No guessing required.</div>
+              <div class="weather-current" id="theirWeatherCurrent" hidden></div>
+            </article>
+          </div>
+          <div class="board-foot"><span class="tiny-spark">✳</span><p>A feeling is information, not an instruction. Ask what would help before deciding what to do.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="quote-break" aria-label="A reminder">
+      <div class="quote-mark reveal">“</div>
+      <p class="quote-text reveal">We don’t have to get it right <em>the first time.</em><br>We just have to keep making room for each other.</p>
+      <span class="quote-flower" aria-hidden="true">✳</span>
+    </section>
+
+    <section class="section repair-section" id="repair" aria-labelledby="repair-title">
+      <div class="section-heading reveal">
+        <p class="section-index">02 / WHEN IT’S HARD</p>
+        <h2 id="repair-title">Let’s find the way<br><em>back to each other.</em></h2>
+        <p class="section-intro">Not every disagreement needs an instant solution. Sometimes the first step is understanding what happened underneath the words.</p>
+      </div>
+
+      <div class="repair-steps">
+        <article class="repair-step reveal">
+          <span class="step-number">01</span><div class="step-icon">Ⅱ</div>
+          <h3>Pause without disappearing.</h3>
+          <p>Make space without leaving the other person wondering whether the conversation is over.</p>
+          <button class="text-action" type="button" data-fill="pause">Use a gentle pause <span>↗</span></button>
+        </article>
+        <article class="repair-step reveal">
+          <span class="step-number">02</span><div class="step-icon">⌁</div>
+          <h3>Say what landed.</h3>
+          <p>Talk about how it felt, not only what was said. Let impact and intention sit in the same room.</p>
+          <button class="text-action" type="button" data-fill="impact">Try a sentence <span>↗</span></button>
+        </article>
+        <article class="repair-step reveal">
+          <span class="step-number">03</span><div class="step-icon">↗</div>
+          <h3>Choose one next step.</h3>
+          <p>Small, specific, and possible. Repair is less about winning the point and more about what changes next.</p>
+          <button class="text-action" type="button" data-fill="next">Find a next step <span>↗</span></button>
+        </article>
+      </div>
+
+      <div class="repair-workbench panel reveal" id="repairWorkbench">
+        <div class="workbench-aside"><p class="section-index">A NOTE BEFORE WE REPLY</p><h3>Let’s slow this<br><em>down a little.</em></h3><p>Write it for yourself first. Share it only when you’re ready.</p><div class="breath-orbit" aria-hidden="true"><span></span><i></i></div></div>
+        <form class="repair-form" id="repairForm">
+          <label class="field-label" for="repairFeeling">What am I feeling underneath this?</label>
+          <textarea id="repairFeeling" rows="2" maxlength="500" placeholder="I think I felt…"></textarea>
+          <label class="field-label" for="repairNeed">What do I need them to understand?</label>
+          <textarea id="repairNeed" rows="2" maxlength="500" placeholder="What I was trying to say was…"></textarea>
+          <label class="field-label" for="repairNext">What would help us move forward?</label>
+          <textarea id="repairNext" rows="2" maxlength="500" placeholder="Maybe we could…"></textarea>
+          <div class="repair-form-bottom">
+            <label class="share-select" for="repairVisibility">Save this as
+              <select id="repairVisibility"><option value="private">a private draft</option><option value="shared">something we can both read</option></select>
+            </label>
+            <button class="button button-primary" type="submit">Save gently <span>↗</span></button>
+          </div>
+          <p class="form-hint">A pause is okay. When you take one, try to agree on when you’ll come back to the conversation.</p>
+        </form>
+      </div>
+
+      <div class="phrase-strip reveal">
+        <p class="phrase-label">A few words for the moments when yours get stuck</p>
+        <div class="phrase-list">
+          <button type="button" data-copy="I want to understand you before I explain myself.">“I want to understand before I explain.” <span>copy</span></button>
+          <button type="button" data-copy="I need a little time to settle, but I do want to come back to this. Can we talk at a time that works for both of us?">“I need a pause, not distance.” <span>copy</span></button>
+          <button type="button" data-copy="Would it help more if I listened, reassured you, helped you think, or gave you some space?">“What would help right now?” <span>copy</span></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="journal-section section" id="journal" aria-labelledby="journal-title">
+      <div class="journal-heading reveal">
+        <div><p class="section-index">03 / THE THINGS WE KEEP</p><h2 id="journal-title">Little things,<br><em>worth remembering.</em></h2></div>
+        <p class="section-intro">A good thing from today. Something you haven’t found the words for. A moment you don’t want distance to take away.</p>
+      </div>
+
+      <div class="journal-layout">
+        <form class="journal-compose panel reveal" id="journalForm">
+          <div class="panel-topline"><span>LEAVE A NOTE</span><span class="handwritten">in your own words</span></div>
+          <label class="field-label" for="journalKind">This is…</label>
+          <select id="journalKind" class="wide-select">
+            <option value="good">A little good thing</option>
+            <option value="say">Something I want you to know</option>
+            <option value="remember">A moment to keep</option>
+            <option value="later">Something for when we talk</option>
+          </select>
+          <label class="field-label" for="journalText">Write it down</label>
+          <textarea id="journalText" rows="5" maxlength="1200" required placeholder="It doesn't have to be a big thing…"></textarea>
+          <div class="journal-bottom">
+            <label class="share-select" for="journalVisibility">Keep this
+              <select id="journalVisibility"><option value="private">just for me</option><option value="shared">for both of us</option></select>
+            </label>
+            <button class="button button-primary" type="submit">Keep this note <span>↗</span></button>
+          </div>
+          <p class="form-hint">Private notes stay yours. Shared notes are visible to both people in your connected space.</p>
+        </form>
+
+        <div class="journal-shelf reveal">
+          <div class="shelf-heading"><div><p class="section-index">RECENTLY LEFT HERE</p><h3>From our little shelf.</h3></div><span class="shelf-count" id="entryCount">0 notes</span></div>
+          <div class="entry-list" id="entryList">
+            <div class="empty-shelf"><span>✳</span><p>Your first little note can live here.</p><small>Nothing needs to be perfect to be worth keeping.</small></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="rituals-section section" id="rituals" aria-labelledby="rituals-title">
+      <div class="rituals-heading reveal">
+        <p class="section-index">04 / ACROSS THE DISTANCE</p>
+        <h2 id="rituals-title">Small rituals.<br><em>Little bridges.</em></h2>
+        <p class="section-intro">Closeness is often made of ordinary things, repeated gently. Pick one that feels easy today.</p>
+      </div>
+
+      <div class="daily-card reveal">
+        <div class="daily-sun" aria-hidden="true"><span>☼</span></div>
+        <div class="daily-copy"><p class="section-index">TODAY’S SMALL QUESTION</p><h3 id="dailyPrompt">What ordinary thing made today a little lighter?</h3><p>Answer in a sentence, a paragraph, or a voice note you send outside this page. There’s no score for consistency.</p></div>
+        <form id="ritualForm" class="daily-answer">
+          <textarea id="ritualAnswer" rows="2" maxlength="700" placeholder="A small thing was…"></textarea>
+          <div class="daily-actions"><label class="share-select" for="ritualVisibility">Save for <select id="ritualVisibility"><option value="shared">both of us</option><option value="private">just me</option></select></label><button class="button button-dark" type="submit">Leave an answer <span>↗</span></button></div>
+        </form>
+      </div>
+
+      <div class="ritual-cards">
+        <button class="ritual-card reveal tilt-card" type="button" data-ritual="song"><span class="ritual-number">01</span><span class="ritual-symbol">♫</span><span class="ritual-title">One song, two places.</span><span class="ritual-description">Send the song that sounds a little like today. No explanation needed.</span><span class="ritual-arrow">↗</span></button>
+        <button class="ritual-card reveal tilt-card" type="button" data-ritual="ordinary"><span class="ritual-number">02</span><span class="ritual-symbol">⌂</span><span class="ritual-title">A window into your day.</span><span class="ritual-description">Share one ordinary detail: the sky, your tea, the street on the way home.</span><span class="ritual-arrow">↗</span></button>
+        <button class="ritual-card reveal tilt-card" type="button" data-ritual="time"><span class="ritual-number">03</span><span class="ritual-symbol">◷</span><span class="ritual-title">A little time, on purpose.</span><span class="ritual-description">Choose a small pocket of time to be present together, even if it’s only ten minutes.</span><span class="ritual-arrow">↗</span></button>
+      </div>
+    </section>
+
+    <section class="closing-section" aria-labelledby="closing-title">
+      <div class="closing-flower" aria-hidden="true">✳</div>
+      <p class="section-index reveal">A LAST LITTLE THING</p>
+      <h2 id="closing-title" class="reveal">We can take this<br><em>one day at a time.</em></h2>
+      <p class="closing-line reveal">No keeping score. No getting every word right. Just two people, learning how to meet each other a little better.</p>
+      <a class="back-to-top reveal" href="#home">Back to the sunlight <span>↑</span></a>
+      <footer class="site-footer"><span>little sunroom</span><span>made for softer conversations</span><span id="footerMode">device preview</span></footer>
+    </section>
+  </main>
+
+  <dialog class="connect-dialog" id="connectDialog">
+    <div class="dialog-inner">
+      <button class="dialog-close" id="closeDialog" type="button" aria-label="Close">×</button>
+      <div class="dialog-flower" aria-hidden="true">✳</div>
+      <p class="section-index">MAKE THIS SPACE YOURS</p>
+      <h2>Two people.<br><em>One little sunroom.</em></h2>
+
+      <div class="demo-setup" id="demoSetup" hidden>
+        <p>This little space is ready to explore. Notes and check-ins are saved on this device only for now.</p>
+        <p>Shared check-ins and journals between two phones need a private shared room. I have kept this preview honest rather than sending your personal notes to an unconfigured service.</p>
+      </div>
+
+      <div class="cloud-auth" id="cloudAuth" hidden>
+        <p class="dialog-copy">Sign in with your own email. Your person can use theirs; you’ll connect the two accounts with a short invite code.</p>
+        <div class="auth-tabs"><button class="auth-tab active" type="button" data-auth-mode="signin">Sign in</button><button class="auth-tab" type="button" data-auth-mode="signup">Create account</button></div>
+        <form id="authForm" class="auth-form">
+          <label class="field-label" for="authEmail">Email</label><input id="authEmail" type="email" autocomplete="email" required placeholder="you@example.com">
+          <label class="field-label" for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="current-password" minlength="8" required placeholder="At least 8 characters">
+          <button class="button button-primary button-full" id="authSubmit" type="submit">Sign in <span>↗</span></button>
+          <p class="auth-message" id="authMessage" aria-live="polite"></p>
+        </form>
+      </div>
+
+      <div class="space-setup" id="spaceSetup" hidden>
+        <p class="dialog-copy">You’re signed in. Create a space and share its invite code, or enter the code your person sent you.</p>
+        <button class="button button-primary button-full" id="createSpaceButton" type="button">Create our sunroom <span>↗</span></button>
+        <div class="invite-divider"><span>or join theirs</span></div>
+        <label class="field-label" for="inviteCode">Invite code</label><input id="inviteCode" type="text" maxlength="8" autocapitalize="characters" placeholder="8-character code">
+        <button class="button button-outline button-full" id="joinSpaceButton" type="button">Join with code <span>↗</span></button>
+        <p class="auth-message" id="spaceMessage" aria-live="polite"></p>
+      </div>
+
+      <div class="connected-view" id="connectedView" hidden>
+        <p class="dialog-copy">Your space is connected. Share this one-time room code with your person so they can join with their own account.</p>
+        <div class="invite-code-box"><span id="roomCode">— — — — — — — —</span><button id="copyRoomCode" type="button">Copy</button></div>
+        <p class="auth-message" id="connectedMessage" aria-live="polite"></p>
+        <button class="text-action signout-action" id="signOutButton" type="button">Sign out <span>↗</span></button>
+      </div>
+      <p class="privacy-foot">Your feelings belong to you. Share only what you choose.</p>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"><span class="toast-icon">✓</span><span id="toastMessage">Saved gently.</span></div>
+  <div class="petal-burst" id="petalBurst" aria-hidden="true"></div>
+</body>
+</html>
