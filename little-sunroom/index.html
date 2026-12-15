@@ -502,7 +502,7 @@ textarea:focus, input:focus, select:focus { border-color: #b78c4e; background: #
 .sunshine-widget-label strong { color: #53613f; font-family: var(--serif); font-size: .78rem; font-weight: 500; }
 .sunshine-widget-label small { color: #89866d; font-size: .55rem; line-height: 1.2; }
 @keyframes sunshine-breathe { 0%,100% { transform: scale(.97) rotate(-3deg); } 50% { transform: scale(1.04) rotate(3deg); } }
-.sunshine-widget-panel { position: absolute; top: calc(100% + 8px); left: 0; z-index: 30; box-sizing: border-box; width: min(238px, calc(100vw - 48px)); max-width: calc(100vw - 48px); margin: 0; padding: 10px; border: 1px solid rgba(105,118,74,.2); border-radius: 12px; background: rgba(250,246,233,.78); box-shadow: 0 8px 24px rgba(61,65,43,.10); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); max-height: min(330px, 43svh); overflow-y: auto; overscroll-behavior: contain; }
+.sunshine-widget-panel { position: absolute; top: calc(100% + 7px); left: 0; z-index: 30; box-sizing: border-box; width: min(218px, calc(100vw - 48px)); max-width: calc(100vw - 48px); margin: 0; padding: 9px; border: 1px solid rgba(105,118,74,.18); border-radius: 11px; background: rgba(250,246,233,.66); box-shadow: 0 6px 18px rgba(61,65,43,.08); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); max-height: min(218px, 30svh); overflow-y: auto; overscroll-behavior: contain; }
 .sunshine-widget-caption { margin: 0 0 7px; color: #83836c; font-family: var(--serif); font-size: .78rem; line-height: 1.3; }
 .sunshine-widget-form { display: grid; gap: 5px; }
 .sunshine-widget-form textarea { box-sizing: border-box; width: 100%; min-height: 42px; max-height: 64px; padding: 7px 8px; border: 1px solid rgba(105,118,74,.18); border-radius: 7px; background: rgba(255,255,255,.42); color: #515a42; font: inherit; font-size: .68rem; resize: vertical; }
@@ -519,7 +519,7 @@ textarea:focus, input:focus, select:focus { border-color: #b78c4e; background: #
 .sunshine-mini-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 4px; color: #96947c; font-size: .52rem; line-height: 1.3; }
 .sunshine-mini-entry p { margin: 3px 0 0; color: #626b4e; font-family: var(--serif); font-size: .75rem; line-height: 1.3; overflow-wrap: anywhere; }
 .sunshine-mini-entry a { display: inline-block; margin-top: 4px; color: #78805f; font-size: .58rem; text-decoration: underline; text-underline-offset: 3px; }
-.sunshine-mini-entry img { display: block; width: 72px; height: 66px; object-fit: cover; border-radius: 7px; border: 1px solid rgba(105,118,74,.14); }
+.sunshine-mini-entry img { display: block; width: 72px; height: 66px; object-fit: cover; border-radius: 7px; border: 1px solid rgba(105,118,74,.14); cursor: zoom-in; transition: transform .18s ease; }\n.sunshine-mini-photo-link { display: block; width: 72px; border-radius: 7px; cursor: zoom-in; }\n.sunshine-mini-photo-link:focus-visible { outline: 2px solid #8a9369; outline-offset: 3px; }\n.sunshine-mini-photo-link:active img { transform: scale(.97); }
 .sunshine-mini-delete { display: inline; padding: 0 2px; border: 0; background: transparent; color: #9b7b62; font-size: .52rem; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
 .sunshine-mini-empty { color: #99967d; font-family: var(--serif); font-size: .68rem; }
 .sunshine-mini-history-toggle { margin-top: 5px; padding: 0; border: 0; background: transparent; color: #78805f; font-size: .57rem; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
@@ -660,7 +660,7 @@ textarea:focus, input:focus, select:focus { border-color: #b78c4e; background: #
         try {
           const { data: signed, error } = await cloudClient.storage.from("sunroom-moments").createSignedUrl(data.image_path, 3600);
           if (error) throw error;
-          if (signed?.signedUrl) { const img = document.createElement("img"); img.src = signed.signedUrl; img.alt = "A little picture shared in your Sunroom"; img.loading = "lazy"; row.append(img); }
+          if (signed?.signedUrl) { const photoLink = document.createElement("a"); photoLink.className = "sunshine-mini-photo-link"; photoLink.href = signed.signedUrl; photoLink.target = "_blank"; photoLink.rel = "noopener noreferrer"; photoLink.setAttribute("aria-label", "Open shared picture full size"); const img = document.createElement("img"); img.src = signed.signedUrl; img.alt = "A little picture shared in your Sunroom — tap to view full size"; img.loading = "lazy"; photoLink.append(img); row.append(photoLink); }
         } catch (error) { console.warn("Could not display shared picture:", error.message || error); }
       }
       parent.append(row);
