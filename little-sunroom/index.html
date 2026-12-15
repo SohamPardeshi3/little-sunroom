@@ -243,6 +243,11 @@ textarea:focus, input:focus, select:focus { border-color: #b78c4e; background: #
 .entry-kind { color: #a17d4c; }
 .entry-text { color: #5f654c; font-family: var(--serif); font-size: 1.04rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
 .entry-author { display: inline-block; margin-top: 10px; color: #aaa58e; font-size: .62rem; }
+.entry-text a { color: #8a7048; text-decoration: underline; text-decoration-color: rgba(138,112,72,.35); text-underline-offset: 3px; overflow-wrap: anywhere; }
+.entry-text a:hover { color: #5b6b43; }
+.repair-shelf, .ritual-shelf { margin-top: clamp(45px,7vw,78px); padding-top: 7px; }
+.care-choices { margin-top: 8px; }
+.care-choices button { min-height: 38px; }
 .empty-shelf { min-height: 240px; display: flex; flex-direction: column; justify-content: center; align-items: center; border: 1px dashed rgba(113,122,83,.25); color: #96957c; text-align: center; }
 .empty-shelf span { color: #c89c59; font-size: 1.7rem; }
 .empty-shelf p { margin-top: 8px; font-family: var(--serif); font-size: 1.2rem; color: #787e60; }
@@ -492,9 +497,11 @@ textarea:focus, input:focus, select:focus { border-color: #b78c4e; background: #
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const STORAGE_KEY = "little-sunroom:device-preview:v1";
   const MOODS = {
-    angry: { label: "I’m angry", symbol: "⚡" },
+    angry: { label: "Upset or angry", symbol: "⚡" },
     upset: { label: "A little upset", symbol: "☁" },
+    sad: { label: "Feeling sad", symbol: "🌧" },
     overwhelmed: { label: "Overwhelmed", symbol: "〰" },
+    sick: { label: "Feeling sick", symbol: "🫖" },
     hungry: { label: "Hungry or tired", symbol: "🥐" },
     missing: { label: "Missing you", symbol: "☾" },
     space: { label: "I need some space", symbol: "🌿" },
@@ -502,10 +509,17 @@ textarea:focus, input:focus, select:focus { border-color: #b78c4e; background: #
     good: { label: "Good, actually", symbol: "☀" },
     talk: { label: "Ready to talk", symbol: "✿" }
   };
-  const NOTE_LABELS = { good: "A little good thing", say: "Something I want you to know", remember: "A moment to keep", later: "Something I could do better", repair: "A gentle repair note", ritual: "A small ritual" };
+  const CARE_CHOICES = {
+    listen: { text: "On a rough day, it helps when you listen first — without feeling you have to fix everything." },
+    reassure: { text: "A little reassurance goes a long way for me, especially on a difficult day." },
+    laugh: { text: "A little silliness, a silly photo or a reason to laugh can make my day feel lighter." },
+    think: { text: "Sometimes it helps to have you beside me while I think things through." },
+    quiet: { text: "Sometimes I need a little quiet first, and then a gentle check-in." }
+  };
+  const NOTE_LABELS = { good: "A little good thing", say: "Something I want you to know", remember: "A moment to keep", later: "Something I could do better", repair: "A little clue", ritual: "A little thing" };
 
   let localItems = readLocalItems();
-  let selectedMood = "", selectedNeed = "", toastTimer = 0;
+  let selectedMood = "", selectedNeed = "", selectedRepairNeed = "", selectedRitualType = "daily", toastTimer = 0;
   let cloudClient = null, cloudConfigured = false, currentUser = null, currentSpace = null, roomChannel = null, authMode = "signin", cloudBusy = false;
 
   function readLocalItems() {
@@ -668,55 +682,107 @@ textarea:focus, input:focus, select:focus { border-color: #b78c4e; background: #
     renderMoodCard("their", other);
   }
 
-  function renderEntries(loading = false) {
-    const list = $("#entryList"); list.replaceChildren();
+  function appendLinkedText(target, value) {
+    const source = String(value || "A note, kept gently.");
+    const urlPattern = /https?:\/\/[^\s]+/g;
+    let cursor = 0, match;
+    while ((match = urlPattern.exec(source))) {
+      const rawUrl = match[0], trailing = (rawUrl.match(/[),.!?]+$/) || [""])[0];
+      const url = rawUrl.slice(0, rawUrl.length - trailing.length);
+      target.append(document.createTextNode(source.slice(cursor, match.index)));
+      const link = document.createElement("a");
+      link.href = url; link.target = "_blank"; link.rel = "noopener noreferrer"; link.textContent = url;
+      target.append(link);
+      if (trailing) target.append(document.createTextNode(trailing));
+      cursor = match.index + rawUrl.length;
+    }
+    target.append(document.createTextNode(source.slice(cursor)));
+  }
+
+  function renderSavedCollection(listSelector, countSelector, predicate, labelFor, emptyTitle, emptyHint, singular, plural, loading = false) {
+    const list = $(listSelector), count = $(countSelector);
+    if (!list || !count) return;
+    list.replaceChildren();
     if (loading) {
       for (let i = 0; i < 2; i++) {
         const row = document.createElement("div"); row.className = "journal-entry"; row.style.minHeight = "86px"; row.style.opacity = ".45";
-        row.innerHTML = '<div style="height:8px;width:32%;background:#ddd8c5;border-radius:8px;margin-bottom:16px"></div><div style="height:13px;width:83%;background:#e5dfcd;border-radius:8px"></div>'; list.append(row);
+        row.innerHTML = '<div style="height:8px;width:32%;background:#ddd8c5;border-radius:8px;margin-bottom:16px"></div><div style="height:13px;width:83%;background:#e5dfcd;border-radius:8px"></div>';
+        list.append(row);
       }
       return;
     }
-    const entries = getItems().filter(item => item.kind !== "mood" && (item.visibility !== "private" || item.author_id === authorId()))
-      .sort((a, b) => new Date(b.created_at) - new Date(a.created_at)).slice(0, 7);
-    $("#entryCount").textContent = `${entries.length} ${entries.length === 1 ? "note" : "notes"}`;
+    const entries = getItems().filter(item => predicate(item) && (item.visibility !== "private" || item.author_id === authorId()))
+      .sort((a, b) => new Date(b.created_at) - new Date(a.created_at)).slice(0, 12);
+    count.textContent = `${entries.length} ${entries.length === 1 ? singular : plural}`;
     if (!entries.length) {
       const empty = document.createElement("div"); empty.className = "empty-shelf";
-      empty.innerHTML = '<span>✳</span><p>Your first little note can live here.</p><small>Nothing needs to be perfect to be worth keeping.</small>';
-      list.append(empty); return;
+      const symbol = document.createElement("span"); symbol.textContent = "✳";
+      const title = document.createElement("p"); title.textContent = emptyTitle;
+      const hint = document.createElement("small"); hint.textContent = emptyHint;
+      empty.append(symbol, title, hint); list.append(empty); return;
     }
     entries.forEach((entry, index) => {
       const card = document.createElement("article"); card.className = "journal-entry"; card.style.animationDelay = `${index * 55}ms`;
       const meta = document.createElement("div"); meta.className = "entry-meta";
-      const kind = document.createElement("span"); kind.className = "entry-kind"; kind.textContent = NOTE_LABELS[entry.kind] || "A little note";
+      const kind = document.createElement("span"); kind.className = "entry-kind"; kind.textContent = labelFor(entry);
       const date = document.createElement("time"); date.textContent = new Date(entry.created_at).toLocaleDateString(undefined, { month: "short", day: "numeric" }); meta.append(kind, date);
-      const text = document.createElement("p"); text.className = "entry-text"; text.textContent = entry.data?.text || entry.data?.answer || "A note, kept gently.";
+      const body = document.createElement("p"); body.className = "entry-text";
+      appendLinkedText(body, entry.data?.text || entry.data?.answer || "A note, kept gently.");
       const author = document.createElement("span"); author.className = "entry-author";
       const visibilityLabel = entry.visibility === "private" ? "only you can see this" : (cloudRoomReady() ? "shared with both" : "sharing not connected yet");
       author.textContent = `${entry.author_id === authorId() ? "From you" : "From your person"} · ${visibilityLabel}`;
-      card.append(meta, text, author); list.append(card);
+      card.append(meta, body, author); list.append(card);
     });
   }
-  function renderAll() { renderMoods(); renderEntries(); }
+
+  function renderEntries(loading = false) {
+    renderSavedCollection("#entryList", "#entryCount", item => ["good", "say", "remember", "later"].includes(item.kind),
+      item => NOTE_LABELS[item.kind] || "A journal note", "Your first little note can live here.",
+      "A small moment is still worth keeping.", "note", "notes", loading);
+  }
+  function renderRepairEntries(loading = false) {
+    renderSavedCollection("#repairList", "#repairCount", item => item.kind === "repair",
+      () => "A little clue", "No little clues here just yet.",
+      "Leave one for each other. It can be something tiny.", "clue", "clues", loading);
+  }
+  function renderRitualEntries(loading = false) {
+    const labels = { daily: "Today’s little question", song: "A song for you", ordinary: "A window into my day", time: "A little time together" };
+    renderSavedCollection("#ritualList", "#ritualCount", item => item.kind === "ritual",
+      item => labels[item.data?.ritual_type] || "A little thing", "Nothing here yet.",
+      "The first song, small moment or plan can go here.", "thing", "things", loading);
+  }
+  function renderAll() { renderMoods(); renderEntries(); renderRepairEntries(); renderRitualEntries(); }
 
   async function saveItem(kind, data, visibility = "shared", expiresAt = null) {
     const entry = { id: (window.crypto && window.crypto.randomUUID) ? window.crypto.randomUUID() : `local-${Date.now()}`, kind, author_id: authorId(), visibility, data, created_at: new Date().toISOString(), expires_at: expiresAt };
     if (cloudRoomReady()) {
-      const { error } = await cloudClient.from("space_items").insert({ space_id: currentSpace.space_id, author_id: currentUser.id, kind, visibility, data, expires_at: expiresAt });
-      if (error) { console.error("Sync error:", error.message); showToast("That didn’t sync. Try again in a moment.", true); return false; }
-      await loadCloudItems(false);
+      try {
+        const { data: saved, error } = await cloudClient.from("space_items")
+          .insert({ space_id: currentSpace.space_id, author_id: currentUser.id, kind, visibility, data, expires_at: expiresAt })
+          .select("id,space_id,author_id,kind,visibility,data,created_at,expires_at").single();
+        if (error) throw error;
+        if (saved) localItems = [saved, ...localItems.filter(item => item.id !== saved.id)].slice(0, 80);
+        else await loadCloudItems(false);
+      } catch (error) {
+        console.error("Sync error:", error.message || error);
+        showToast("That didn’t save. Please try once more.", true);
+        return false;
+      }
     } else {
       localItems.unshift(entry); localItems = localItems.slice(0, 100); writeLocalItems();
     }
     renderAll(); return true;
   }
+
   async function loadCloudItems(showLoading = true) {
-    if (!cloudRoomReady()) return;
-    if (showLoading) renderEntries(true);
+    if (!cloudRoomReady()) return false;
+    if (showLoading) {
+      renderEntries(true); renderRepairEntries(true); renderRitualEntries(true);
+    }
     const { data, error } = await cloudClient.from("space_items").select("id,space_id,author_id,kind,visibility,data,created_at,expires_at")
       .eq("space_id", currentSpace.space_id).order("created_at", { ascending: false }).limit(80);
-    if (error) { console.error("Load error:", error.message); showToast("Couldn’t load your shared notes. Check the database setup.", true); renderAll(); return; }
-    localItems = Array.isArray(data) ? data : []; renderAll();
+    if (error) { console.error("Load error:", error.message); showToast("Couldn’t load your shared notes. Check the database setup.", true); renderAll(); return false; }
+    localItems = Array.isArray(data) ? data : []; renderAll(); return true;
   }
 
   function selectMood(key) {
@@ -746,17 +812,19 @@ textarea:focus, input:focus, select:focus { border-color: #b78c4e; background: #
 
   async function handleRepairSubmit(event) {
     event.preventDefault();
-    const fields = ["#repairFeeling", "#repairNeed", "#repairNext"].map(selector => $(selector).value.trim());
-    const labels = ["What I’m feeling", "What I want you to understand", "What could help next"];
-    const text = fields.map((value, index) => value ? `${labels[index]}: ${value}` : "").filter(Boolean).join("\n\n");
+    const choice = CARE_CHOICES[selectedRepairNeed];
+    const detail = $("#repairNote").value.trim();
+    const text = [choice?.text || "", detail].filter(Boolean).join("\n\n");
     if (!text) {
       $("#repairForm").classList.add("error-shake"); setTimeout(() => $("#repairForm").classList.remove("error-shake"), 400);
-      showToast("Start with just one thing you’re feeling.", true); return;
+      showToast("Choose a little clue or write a line of your own.", true); return;
     }
     const visibility = $("#repairVisibility").value;
-    if (!await saveItem("repair", { text }, visibility)) return;
-    $("#repairForm").reset();
-    showToast(visibility === "shared" ? (cloudRoomReady() ? "Your repair note is shared gently." : "Saved here. Connect your space to share it.") : "Your private draft is saved.");
+    if (!await saveItem("repair", { text, care_choice: selectedRepairNeed || null }, visibility)) return;
+    $("#repairNote").value = "";
+    selectedRepairNeed = "";
+    $$("#repairChoices button").forEach(button => { button.classList.remove("is-selected"); button.setAttribute("aria-pressed", "false"); });
+    showToast(visibility === "shared" ? (cloudRoomReady() ? "Your little clue is on our shelf." : "Saved on this device. Connect your space to share it.") : "Kept just for you.");
     animateSaved($("#repairForm button[type='submit']"));
   }
 
@@ -780,12 +848,13 @@ textarea:focus, input:focus, select:focus { border-color: #b78c4e; background: #
     const field = $("#ritualAnswer"), answer = field.value.trim();
     if (!answer) {
       field.classList.add("error-shake"); setTimeout(() => field.classList.remove("error-shake"), 400);
-      showToast("A word or two is enough to begin.", true); return;
+      showToast("Add a song, a link or a little detail first.", true); return;
     }
     const visibility = $("#ritualVisibility").value;
-    const text = `${$("#dailyPrompt").textContent}\n\n${answer}`;
-    if (!await saveItem("ritual", { text }, visibility)) return;
-    $("#ritualForm").reset(); showToast(cloudRoomReady() ? "A little bridge has been left here." : "Saved here. Connect your space to share it.");
+    const text = selectedRitualType === "daily" ? `${$("#dailyPrompt").textContent}\n\n${answer}` : answer;
+    if (!await saveItem("ritual", { text, ritual_type: selectedRitualType }, visibility)) return;
+    $("#ritualForm").reset(); selectedRitualType = "daily";
+    showToast(visibility === "shared" ? (cloudRoomReady() ? "It’s on our little collection now." : "Saved on this device. Connect your space to share it.") : "Kept just for you.");
     animateSaved($("#ritualForm button[type='submit']"));
   }
 
@@ -931,22 +1000,19 @@ textarea:focus, input:focus, select:focus { border-color: #b78c4e; background: #
     $("#journalForm").addEventListener("submit", handleJournalSubmit);
     $("#ritualForm").addEventListener("submit", handleRitualSubmit);
 
-    $$('[data-fill]').forEach(button => button.addEventListener("click", () => {
-      const templates = {
-        pause: ["I need a little time to settle, but I do want to come back to this. Can we choose a time that works for both of us?", "", ""],
-        impact: ["When that happened, I felt… I know that may not be what you intended, but that’s how it landed for me.", "I want you to understand that…", "It would help if we could…"],
-        next: ["I care about getting this right with you.", "What I need most is…", "One small thing we could try next time is…"]
-      };
-      const values = templates[button.dataset.fill] || templates.pause;
-      ["#repairFeeling", "#repairNeed", "#repairNext"].forEach((selector, index) => { $(selector).value = values[index]; });
-      $("#repairVisibility").value = "private";
-      $("#repairWorkbench").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
-      setTimeout(() => $("#repairFeeling").focus({ preventScroll: true }), 350);
+    $$("#repairChoices button").forEach(button => button.addEventListener("click", () => {
+      selectedRepairNeed = button.dataset.careChoice;
+      $$("#repairChoices button").forEach(option => {
+        const selected = option === button;
+        option.classList.toggle("is-selected", selected);
+        option.setAttribute("aria-pressed", String(selected));
+      });
     }));
     $$('[data-copy]').forEach(button => button.addEventListener("click", () => copyText(button.dataset.copy)));
     $$('[data-ritual]').forEach(button => button.addEventListener("click", () => {
       const prompts = { song: "A song I want to send you today: ", ordinary: "A small window into my day: ", time: "A little pocket of time I’d love us to keep: " };
-      $("#ritualAnswer").value = prompts[button.dataset.ritual] || "A small thing from today: ";
+      selectedRitualType = button.dataset.ritual || "daily";
+      $("#ritualAnswer").value = prompts[selectedRitualType] || "A small thing from today: ";
       $("#ritualForm").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" }); $("#ritualAnswer").focus();
     }));
 
@@ -1026,7 +1092,7 @@ textarea:focus, input:focus, select:focus { border-color: #b78c4e; background: #
 
     <nav class="main-nav" aria-label="Main navigation">
       <a href="#weather">Check-in</a>
-      <a href="#repair">Talk it through</a>
+      <a href="#repair">What helps</a>
       <a href="#journal">Journal</a>
       <a href="#rituals">Little things</a>
     </nav>
@@ -1041,7 +1107,7 @@ textarea:focus, input:focus, select:focus { border-color: #b78c4e; background: #
 
   <nav class="section-dock" aria-label="Jump to a section">
     <a href="#weather" data-section-link="weather"><span aria-hidden="true">☼</span><small>Check-in</small></a>
-    <a href="#repair" data-section-link="repair"><span aria-hidden="true">↺</span><small>Talk</small></a>
+    <a href="#repair" data-section-link="repair"><span aria-hidden="true">♡</span><small>Care</small></a>
     <a href="#journal" data-section-link="journal"><span aria-hidden="true">✎</span><small>Journal</small></a>
     <a href="#rituals" data-section-link="rituals"><span aria-hidden="true">♡</span><small>Little things</small></a>
   </nav>
@@ -1116,9 +1182,10 @@ textarea:focus, input:focus, select:focus { border-color: #b78c4e; background: #
           <div class="panel-topline"><span>YOUR CHECK-IN</span><span class="soft-sun">✳</span></div>
           <p class="prompt-label">Right now, I feel…</p>
           <div class="mood-grid" id="moodChoices">
-            <button class="mood-choice" type="button" data-mood="angry"><span class="mood-emoji">⚡</span><span>I’m angry</span></button>
-            <button class="mood-choice" type="button" data-mood="upset"><span class="mood-emoji">☁</span><span>A little upset</span></button>
+            <button class="mood-choice" type="button" data-mood="angry"><span class="mood-emoji">⚡</span><span>Upset or angry</span></button>
+            <button class="mood-choice" type="button" data-mood="sad"><span class="mood-emoji">🌧</span><span>Feeling sad</span></button>
             <button class="mood-choice" type="button" data-mood="overwhelmed"><span class="mood-emoji">〰</span><span>Overwhelmed</span></button>
+            <button class="mood-choice" type="button" data-mood="sick"><span class="mood-emoji">🫖</span><span>Feeling sick</span></button>
             <button class="mood-choice" type="button" data-mood="hungry"><span class="mood-emoji">🥐</span><span>Hungry or tired</span></button>
             <button class="mood-choice" type="button" data-mood="missing"><span class="mood-emoji">☾</span><span>Missing you</span></button>
             <button class="mood-choice" type="button" data-mood="space"><span class="mood-emoji">🌿</span><span>I need some space</span></button>
@@ -1172,57 +1239,41 @@ textarea:focus, input:focus, select:focus { border-color: #b78c4e; background: #
 
     <section class="section repair-section" id="repair" aria-labelledby="repair-title">
       <div class="section-heading reveal">
-        <p class="section-index">02 / WHEN IT’S HARD</p>
-        <h2 id="repair-title">Let’s talk it<br><em>through.</em></h2>
-        <p class="section-intro">Start with what happened, then what you felt and what might help. You don’t have to solve everything at once.</p>
+        <p class="section-index">02 / LITTLE THINGS THAT HELP</p>
+        <h2 id="repair-title">What helps you feel<br><em>cared for?</em></h2>
+        <p class="section-intro">We can’t always guess what the other person needs. Leave a small clue about what makes a hard day easier — and let them do the same.</p>
       </div>
-
-      <div class="repair-steps">
-        <article class="repair-step reveal">
-          <span class="step-number">01</span><div class="step-icon">Ⅱ</div>
-          <h3>Pause without disappearing.</h3>
-          <p>Make space without leaving the other person wondering whether the conversation is over.</p>
-          <button class="text-action" type="button" data-fill="pause">Use a gentle pause <span>↗</span></button>
-        </article>
-        <article class="repair-step reveal">
-          <span class="step-number">02</span><div class="step-icon">⌁</div>
-          <h3>Say what landed.</h3>
-          <p>Talk about how it felt, not only what was said. Let impact and intention sit in the same room.</p>
-          <button class="text-action" type="button" data-fill="impact">Try a sentence <span>↗</span></button>
-        </article>
-        <article class="repair-step reveal">
-          <span class="step-number">03</span><div class="step-icon">↗</div>
-          <h3>Choose one next step.</h3>
-          <p>Small, specific, and possible. Repair is less about winning the point and more about what changes next.</p>
-          <button class="text-action" type="button" data-fill="next">Find a next step <span>↗</span></button>
-        </article>
-      </div>
-
       <div class="repair-workbench panel reveal" id="repairWorkbench">
-        <div class="workbench-aside"><p class="section-index">A NOTE BEFORE WE REPLY</p><h3>Let’s slow this<br><em>down a little.</em></h3><p>Write it for yourself first. Share it only when you’re ready.</p><div class="breath-orbit" aria-hidden="true"><span></span><i></i></div></div>
+        <div class="workbench-aside">
+          <p class="section-index">NO MIND-READING REQUIRED</p>
+          <h3>Little clues,<br><em>not guesswork.</em></h3>
+          <p>Sometimes being there for each other starts with knowing the small things that help.</p>
+          <div class="breath-orbit" aria-hidden="true"><span></span><i></i></div>
+        </div>
         <form class="repair-form" id="repairForm">
-          <label class="field-label" for="repairFeeling">What am I feeling underneath this?</label>
-          <textarea id="repairFeeling" rows="2" maxlength="500" placeholder="I think I felt…"></textarea>
-          <label class="field-label" for="repairNeed">What do I need them to understand?</label>
-          <textarea id="repairNeed" rows="2" maxlength="500" placeholder="What I was trying to say was…"></textarea>
-          <label class="field-label" for="repairNext">What would help us move forward?</label>
-          <textarea id="repairNext" rows="2" maxlength="500" placeholder="Maybe we could…"></textarea>
-          <div class="repair-form-bottom">
-            <label class="share-select" for="repairVisibility">Save this as
-              <select id="repairVisibility"><option value="private">a private draft</option><option value="shared">something we can both read</option></select>
-            </label>
-            <button class="button button-primary" type="submit">Save gently <span>↗</span></button>
+          <p class="prompt-label">When I’m having a rough day, it helps when you…</p>
+          <div class="support-choices care-choices" id="repairChoices">
+            <button type="button" data-care-choice="listen" aria-pressed="false">Listen first</button>
+            <button type="button" data-care-choice="reassure" aria-pressed="false">A little reassurance</button>
+            <button type="button" data-care-choice="laugh" aria-pressed="false">Make me laugh</button>
+            <button type="button" data-care-choice="think" aria-pressed="false">Help me think it through</button>
+            <button type="button" data-care-choice="quiet" aria-pressed="false">Give me a little quiet</button>
           </div>
-          <p class="form-hint">A pause is okay. When you take one, try to agree on when you’ll come back to the conversation.</p>
+          <label class="field-label" for="repairNote">And one little thing I’d love you to know <span>optional</span></label>
+          <textarea id="repairNote" rows="3" maxlength="500" placeholder="Even something small, like…"></textarea>
+          <div class="repair-form-bottom">
+            <label class="share-select" for="repairVisibility">Keep this
+              <select id="repairVisibility"><option value="shared">for both of us</option><option value="private">just for me</option></select>
+            </label>
+            <button class="button button-primary" type="submit">Leave a little clue <span>↗</span></button>
+          </div>
+          <p class="form-hint">You can leave more than one over time. Little things are often the ones we remember.</p>
         </form>
       </div>
-
-      <div class="phrase-strip reveal">
-        <p class="phrase-label">A few words for the moments when yours get stuck</p>
-        <div class="phrase-list">
-          <button type="button" data-copy="I want to understand you before I explain myself.">“I want to understand before I explain.” <span>copy</span></button>
-          <button type="button" data-copy="I need a little time to settle, but I do want to come back to this. Can we talk at a time that works for both of us?">“I need a pause, not distance.” <span>copy</span></button>
-          <button type="button" data-copy="Would it help more if I listened, reassured you, helped you think, or gave you some space?">“What would help right now?” <span>copy</span></button>
+      <div class="repair-shelf">
+        <div class="shelf-heading"><div><p class="section-index">LEFT HERE FOR EACH OTHER</p><h3>Little clues we’ve shared.</h3></div><span class="shelf-count" id="repairCount">0 clues</span></div>
+        <div class="entry-list" id="repairList">
+          <div class="empty-shelf"><span>✳</span><p>No little clues here just yet.</p><small>Leave one for each other. It can be something tiny.</small></div>
         </div>
       </div>
     </section>
@@ -1283,6 +1334,13 @@ textarea:focus, input:focus, select:focus { border-color: #b78c4e; background: #
         <button class="ritual-card reveal tilt-card" type="button" data-ritual="song"><span class="ritual-number">01</span><span class="ritual-symbol">♫</span><span class="ritual-title">One song, two places.</span><span class="ritual-description">Send the song that sounds a little like today. No explanation needed.</span><span class="ritual-arrow">↗</span></button>
         <button class="ritual-card reveal tilt-card" type="button" data-ritual="ordinary"><span class="ritual-number">02</span><span class="ritual-symbol">⌂</span><span class="ritual-title">A window into your day.</span><span class="ritual-description">Share one ordinary detail: the sky, your tea, the street on the way home.</span><span class="ritual-arrow">↗</span></button>
         <button class="ritual-card reveal tilt-card" type="button" data-ritual="time"><span class="ritual-number">03</span><span class="ritual-symbol">◷</span><span class="ritual-title">A little time, on purpose.</span><span class="ritual-description">Choose a small pocket of time to be present together, even if it’s only ten minutes.</span><span class="ritual-arrow">↗</span></button>
+      </div>
+
+      <div class="ritual-shelf">
+        <div class="shelf-heading"><div><p class="section-index">OUR LITTLE COLLECTION</p><h3>Things we’ve left for each other.</h3></div><span class="shelf-count" id="ritualCount">0 things</span></div>
+        <div class="entry-list" id="ritualList">
+          <div class="empty-shelf"><span>✳</span><p>Nothing here just yet.</p><small>The first song, small moment or plan can go here.</small></div>
+        </div>
       </div>
     </section>
 
