@@ -1052,7 +1052,7 @@ textarea:focus, input:focus, select:focus { border-color: #b78c4e; background: #
   }
 
   function setupSectionNavigation() {
-    const links = $("[data-section-link]");
+    const links = $$("[data-section-link]");
     if (!links.length || !("IntersectionObserver" in window)) return;
     const sections = links.map(link => $(link.hash)).filter(Boolean);
     const observer = new IntersectionObserver(entries => {
