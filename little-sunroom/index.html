@@ -246,6 +246,10 @@ textarea:focus, input:focus, select:focus { border-color: #b78c4e; background: #
 .entry-text a { color: #8a7048; text-decoration: underline; text-decoration-color: rgba(138,112,72,.35); text-underline-offset: 3px; overflow-wrap: anywhere; }
 .entry-text a:hover { color: #5b6b43; }
 .repair-shelf, .ritual-shelf { margin-top: clamp(45px,7vw,78px); padding-top: 7px; }
+.collection-controls { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 18px 0 4px; }
+.collection-page-button { border: 1px solid rgba(76,89,57,.22); border-radius: 99px; background: rgba(255,255,255,.28); padding: 8px 15px; color: var(--olive-dark); font-size: .72rem; cursor: pointer; transition: background .2s, transform .2s; }
+.collection-page-button:hover { background: rgba(255,255,255,.68); transform: translateY(-1px); }
+.collection-page-quiet { border-color: transparent; background: transparent; color: var(--muted); }
 .care-choices { margin-top: 8px; }
 .care-choices button { min-height: 38px; }
 .empty-shelf { min-height: 240px; display: flex; flex-direction: column; justify-content: center; align-items: center; border: 1px dashed rgba(113,122,83,.25); color: #96957c; text-align: center; }
@@ -502,7 +506,10 @@ textarea:focus, input:focus, select:focus { border-color: #b78c4e; background: #
     sad: { label: "Feeling sad", symbol: "🌧" },
     overwhelmed: { label: "Overwhelmed", symbol: "〰" },
     sick: { label: "Feeling sick", symbol: "🫖" },
-    hungry: { label: "Hungry or tired", symbol: "🥐" },
+    hungry: { label: "Hungry", symbol: "🥐" },
+    tired: { label: "Tired", symbol: "☁" },
+    lonely: { label: "A little lonely", symbol: "🪟" },
+    anxious: { label: "Anxious or worried", symbol: "〰" },
     missing: { label: "Missing you", symbol: "☾" },
     space: { label: "I need some space", symbol: "🌿" },
     reassurance: { label: "I need reassurance", symbol: "♡" },
@@ -514,11 +521,15 @@ textarea:focus, input:focus, select:focus { border-color: #b78c4e; background: #
     reassure: { text: "A little reassurance goes a long way for me, especially on a difficult day." },
     laugh: { text: "A little silliness, a silly photo or a reason to laugh can make my day feel lighter." },
     think: { text: "Sometimes it helps to have you beside me while I think things through." },
-    quiet: { text: "Sometimes I need a little quiet first, and then a gentle check-in." }
+    quiet: { text: "Sometimes I need a little quiet first, and then a gentle check-in." },
+    hug: { text: "A little affection or a virtual hug would help me feel close to you." },
+    later: { text: "I may not be ready to talk right now. A gentle check-in later would mean a lot." },
+    practical: { text: "Sometimes a small practical bit of help is more useful than advice." }
   };
   const NOTE_LABELS = { good: "A little good thing", say: "Something I want you to know", remember: "A moment to keep", later: "Something I could do better", repair: "A little clue", ritual: "A little thing" };
 
   let localItems = readLocalItems();
+  const collectionLimits = { journal: 4, repair: 4, ritual: 4 };
   let selectedMood = "", selectedNeed = "", selectedRepairNeed = "", selectedRitualType = "daily", toastTimer = 0;
   let cloudClient = null, cloudConfigured = false, currentUser = null, currentSpace = null, roomChannel = null, authMode = "signin", cloudBusy = false;
 
@@ -699,7 +710,7 @@ textarea:focus, input:focus, select:focus { border-color: #b78c4e; background: #
     target.append(document.createTextNode(source.slice(cursor)));
   }
 
-  function renderSavedCollection(listSelector, countSelector, predicate, labelFor, emptyTitle, emptyHint, singular, plural, loading = false) {
+  function renderSavedCollection(listSelector, countSelector, predicate, labelFor, emptyTitle, emptyHint, singular, plural, collectionKey, loading = false) {
     const list = $(listSelector), count = $(countSelector);
     if (!list || !count) return;
     list.replaceChildren();
@@ -712,8 +723,10 @@ textarea:focus, input:focus, select:focus { border-color: #b78c4e; background: #
       return;
     }
     const entries = getItems().filter(item => predicate(item) && (item.visibility !== "private" || item.author_id === authorId()))
-      .sort((a, b) => new Date(b.created_at) - new Date(a.created_at)).slice(0, 12);
-    count.textContent = `${entries.length} ${entries.length === 1 ? singular : plural}`;
+      .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+    const pageSize = 4, limit = collectionLimits[collectionKey] || pageSize;
+    const visibleEntries = entries.slice(0, limit);
+    count.textContent = entries.length > pageSize ? `Showing ${visibleEntries.length} of ${entries.length} ${plural}` : `${entries.length} ${entries.length === 1 ? singular : plural}`;
     if (!entries.length) {
       const empty = document.createElement("div"); empty.className = "empty-shelf";
       const symbol = document.createElement("span"); symbol.textContent = "✳";
@@ -721,7 +734,7 @@ textarea:focus, input:focus, select:focus { border-color: #b78c4e; background: #
       const hint = document.createElement("small"); hint.textContent = emptyHint;
       empty.append(symbol, title, hint); list.append(empty); return;
     }
-    entries.forEach((entry, index) => {
+    visibleEntries.forEach((entry, index) => {
       const card = document.createElement("article"); card.className = "journal-entry"; card.style.animationDelay = `${index * 55}ms`;
       const meta = document.createElement("div"); meta.className = "entry-meta";
       const kind = document.createElement("span"); kind.className = "entry-kind"; kind.textContent = labelFor(entry);
@@ -733,23 +746,38 @@ textarea:focus, input:focus, select:focus { border-color: #b78c4e; background: #
       author.textContent = `${entry.author_id === authorId() ? "From you" : "From your person"} · ${visibilityLabel}`;
       card.append(meta, body, author); list.append(card);
     });
+    if (entries.length > pageSize) {
+      const controls = document.createElement("div"); controls.className = "collection-controls";
+      if (visibleEntries.length < entries.length) {
+        const more = document.createElement("button"); more.type = "button"; more.className = "collection-page-button";
+        more.textContent = `Show ${Math.min(pageSize, entries.length - visibleEntries.length)} older ${plural}`;
+        more.addEventListener("click", () => { collectionLimits[collectionKey] = Math.min(entries.length, limit + pageSize); renderAll(); });
+        controls.append(more);
+      }
+      if (limit > pageSize) {
+        const less = document.createElement("button"); less.type = "button"; less.className = "collection-page-button collection-page-quiet";
+        less.textContent = "Show fewer"; less.addEventListener("click", () => { collectionLimits[collectionKey] = pageSize; renderAll(); });
+        controls.append(less);
+      }
+      list.append(controls);
+    }
   }
 
   function renderEntries(loading = false) {
     renderSavedCollection("#entryList", "#entryCount", item => ["good", "say", "remember", "later"].includes(item.kind),
       item => NOTE_LABELS[item.kind] || "A journal note", "Your first little note can live here.",
-      "A small moment is still worth keeping.", "note", "notes", loading);
+      "A small moment is still worth keeping.", "note", "notes", "journal", loading);
   }
   function renderRepairEntries(loading = false) {
     renderSavedCollection("#repairList", "#repairCount", item => item.kind === "repair",
       () => "A little clue", "No little clues here just yet.",
-      "Leave one for each other. It can be something tiny.", "clue", "clues", loading);
+      "Leave one for each other. It can be something tiny.", "clue", "clues", "repair", loading);
   }
   function renderRitualEntries(loading = false) {
     const labels = { daily: "Today’s little question", song: "A song for you", ordinary: "A window into my day", time: "A little time together" };
     renderSavedCollection("#ritualList", "#ritualCount", item => item.kind === "ritual",
       item => labels[item.data?.ritual_type] || "A little thing", "Nothing here yet.",
-      "The first song, small moment or plan can go here.", "thing", "things", loading);
+      "The first song, small moment or plan can go here.", "thing", "things", "ritual", loading);
   }
   function renderAll() { renderMoods(); renderEntries(); renderRepairEntries(); renderRitualEntries(); }
 
@@ -1186,7 +1214,10 @@ textarea:focus, input:focus, select:focus { border-color: #b78c4e; background: #
             <button class="mood-choice" type="button" data-mood="sad"><span class="mood-emoji">🌧</span><span>Feeling sad</span></button>
             <button class="mood-choice" type="button" data-mood="overwhelmed"><span class="mood-emoji">〰</span><span>Overwhelmed</span></button>
             <button class="mood-choice" type="button" data-mood="sick"><span class="mood-emoji">🫖</span><span>Feeling sick</span></button>
-            <button class="mood-choice" type="button" data-mood="hungry"><span class="mood-emoji">🥐</span><span>Hungry or tired</span></button>
+            <button class="mood-choice" type="button" data-mood="hungry"><span class="mood-emoji">🥐</span><span>Hungry</span></button>
+            <button class="mood-choice" type="button" data-mood="tired"><span class="mood-emoji">☁</span><span>Tired</span></button>
+            <button class="mood-choice" type="button" data-mood="lonely"><span class="mood-emoji">🪟</span><span>A little lonely</span></button>
+            <button class="mood-choice" type="button" data-mood="anxious"><span class="mood-emoji">〰</span><span>Anxious or worried</span></button>
             <button class="mood-choice" type="button" data-mood="missing"><span class="mood-emoji">☾</span><span>Missing you</span></button>
             <button class="mood-choice" type="button" data-mood="space"><span class="mood-emoji">🌿</span><span>I need some space</span></button>
             <button class="mood-choice" type="button" data-mood="reassurance"><span class="mood-emoji">♡</span><span>I need reassurance</span></button>
@@ -1202,6 +1233,9 @@ textarea:focus, input:focus, select:focus { border-color: #b78c4e; background: #
               <button type="button" data-need="Help me think it through">Help me think</button>
               <button type="button" data-need="A little distraction">A distraction</button>
               <button type="button" data-need="Some quiet time">Quiet time</button>
+              <button type="button" data-need="A hug or a little affection">A hug</button>
+              <button type="button" data-need="Check in with me later">Check in later</button>
+              <button type="button" data-need="Help with something practical">Practical help</button>
             </div>
             <label class="field-label" for="moodNote">Anything else you want them to know? <span>optional</span></label>
             <textarea id="moodNote" rows="2" maxlength="240" placeholder="A few words are enough…"></textarea>
