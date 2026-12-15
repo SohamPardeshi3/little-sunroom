@@ -603,9 +603,6 @@ textarea:focus, input:focus, select:focus { border-color: #b78c4e; background: #
       const message = document.createElement("p"); message.className = "sunshine-message"; message.textContent = "A little flower, just because."; content.append(message);
     }
     const url = safeSunshineUrl(data.link);
-    if (url && data.sunshine_type === "picture" && !compact) {
-      const img = document.createElement("img"); img.className = "sunshine-photo"; img.src = url; img.alt = "A picture shared in our sunroom"; img.loading = "lazy"; img.referrerPolicy = "no-referrer"; content.append(img);
-    }
     if (url) {
       const link = document.createElement("a"); link.className = "sunshine-link"; link.href = url; link.target = "_blank"; link.rel = "noopener noreferrer";
       link.textContent = data.sunshine_type === "song" ? "Open the song ↗" : data.sunshine_type === "picture" ? "Open the picture ↗" : "Open link ↗"; content.append(link);
@@ -1341,8 +1338,8 @@ textarea:focus, input:focus, select:focus { border-color: #b78c4e; background: #
             </select>
           </div>
           <div class="sunshine-field">
-            <label class="field-label" for="sunshineLink">Song or picture link <span>only when needed</span></label>
-            <input id="sunshineLink" type="url" inputmode="url" maxlength="1000" placeholder="https://…">
+            <label class="field-label" for="sunshineLink">Song or picture link <span>paste a shareable link</span></label>
+            <input id="sunshineLink" type="url" inputmode="url" maxlength="1000" placeholder="Paste a shareable https:// link">
           </div>
           <div class="sunshine-field sunshine-field-wide">
             <label class="field-label" for="sunshineMessage">A few words <span>optional for a flower</span></label>
