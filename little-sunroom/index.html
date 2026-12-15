@@ -502,7 +502,8 @@ textarea:focus, input:focus, select:focus { border-color: #b78c4e; background: #
 .sunshine-widget-label strong { color: #53613f; font-family: var(--serif); font-size: .82rem; font-weight: 500; }
 .sunshine-widget-label small { color: #89866d; font-size: .58rem; line-height: 1.25; }
 @keyframes sunshine-breathe { 0%,100% { transform: scale(.97) rotate(-3deg); } 50% { transform: scale(1.04) rotate(3deg); } }
-.sunshine-widget-panel { position: absolute; top: calc(100% + 10px); left: 0; z-index: 30; box-sizing: border-box; width: min(320px, calc(100vw - 40px)); max-width: calc(100vw - 40px); padding: 14px; border: 1px solid rgba(105,118,74,.22); border-radius: 7px; background: rgba(250,246,233,.98); box-shadow: 0 14px 38px rgba(61,65,43,.17); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.sunshine-widget-panel { position: relative; top: auto; left: auto; z-index: 30; box-sizing: border-box; width: min(320px, calc(100vw - 44px)); max-width: 100%; margin-top: 10px; padding: 14px; border: 1px solid rgba(105,118,74,.22); border-radius: 7px; background: rgba(250,246,233,.98); box-shadow: 0 10px 28px rgba(61,65,43,.13); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); max-height: min(440px, 52svh); overflow-y: auto; overscroll-behavior: contain; }
+.hero:has(.sunshine-widget[open]) { height: auto; min-height: 810px; padding-bottom: 360px; }
 .sunshine-widget-caption { margin-bottom: 9px; color: #83836c; font-family: var(--serif); font-size: .92rem; line-height: 1.4; }
 .sunshine-widget-form { display: grid; gap: 7px; }
 .sunshine-widget-form textarea { box-sizing: border-box; width: 100%; min-height: 67px; padding: 10px 11px; border: 1px solid rgba(105,118,74,.2); border-radius: 5px; background: rgba(255,255,255,.62); color: #515a42; font: inherit; font-size: .78rem; resize: vertical; }
@@ -525,7 +526,12 @@ textarea:focus, input:focus, select:focus { border-color: #b78c4e; background: #
 .sunshine-mini-history-toggle { margin-top: 6px; padding: 0; border: 0; background: transparent; color: #78805f; font-size: .65rem; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width:760px) {
   .sunshine-widget { margin-top: 16px; }
-  .sunshine-widget-panel { left: 0; width: min(320px, calc(100vw - 40px)); }
+  .sunshine-widget-panel { width: min(320px, calc(100vw - 44px)); }
+  .hero:has(.sunshine-widget[open]) { min-height: 810px; padding-bottom: 340px; }
+}
+@media (max-width:500px) {
+  .sunshine-widget-panel { width: min(320px, calc(100vw - 44px)); padding: 12px; }
+  .hero:has(.sunshine-widget[open]) { padding-bottom: 350px; }
 }
 
   </style>
