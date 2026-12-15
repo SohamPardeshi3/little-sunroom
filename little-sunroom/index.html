@@ -491,17 +491,21 @@ textarea:focus, input:focus, select:focus { border-color: #b78c4e; background: #
 
   
 
-/* A tiny sunflower-like hello button, tucked into the hero */
-.sunshine-widget { position: relative; z-index: 12; display: inline-block; margin: 15px 0 0 3px; }
-.sunshine-widget > summary { width: 38px; height: 38px; display: grid; place-items: center; list-style: none; cursor: pointer; color: #a17c43; border: 1px solid rgba(112,126,83,.28); border-radius: 50%; background: rgba(255,250,230,.24); transition: transform .3s, background .3s, box-shadow .3s; }
+/* A small, welcoming hello tucked beneath the hero invitation */
+.sunshine-widget { position: relative; z-index: 12; display: block; width: fit-content; max-width: 100%; margin: 19px 0 0; }
+.sunshine-widget > summary { display: flex; align-items: center; gap: 12px; width: fit-content; max-width: 100%; min-height: 58px; padding: 7px 16px 7px 8px; list-style: none; cursor: pointer; color: #53613f; border: 1px solid rgba(112,126,83,.25); border-radius: 40px; background: rgba(255,250,230,.28); transition: transform .3s, background .3s, box-shadow .3s; }
 .sunshine-widget > summary::-webkit-details-marker { display: none; }
-.sunshine-widget > summary:hover, .sunshine-widget[open] > summary { transform: translateY(-2px) rotate(-8deg); background: rgba(255,250,230,.62); box-shadow: 0 5px 16px rgba(81,89,55,.12); }
-.sunshine-widget-flower { display: block; font-size: 1.35rem; line-height: 1; animation: sunshine-breathe 3.2s ease-in-out infinite; }
-@keyframes sunshine-breathe { 0%,100% { transform: scale(.96) rotate(-4deg); } 50% { transform: scale(1.08) rotate(5deg); } }
-.sunshine-widget-panel { position: absolute; top: calc(100% + 10px); left: 0; width: min(330px, calc(100vw - 48px)); padding: 14px; border: 1px solid rgba(105,118,74,.22); border-radius: 7px; background: rgba(250,246,233,.98); box-shadow: 0 14px 38px rgba(61,65,43,.17); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.sunshine-widget > summary:hover, .sunshine-widget[open] > summary { transform: translateY(-1px); background: rgba(255,250,230,.64); box-shadow: 0 5px 16px rgba(81,89,55,.10); }
+.sunshine-widget-flower { width: 46px; height: 46px; flex: 0 0 46px; display: grid; place-items: center; color: #a17c43; border: 1px solid rgba(112,126,83,.22); border-radius: 50%; background: rgba(255,255,255,.32); }
+.sunshine-widget-flower svg { width: 33px; height: 33px; overflow: visible; animation: sunshine-breathe 4.5s ease-in-out infinite; }
+.sunshine-widget-label { display: grid; gap: 2px; text-align: left; }
+.sunshine-widget-label strong { color: #53613f; font-family: var(--serif); font-size: .98rem; font-weight: 500; }
+.sunshine-widget-label small { color: #89866d; font-size: .68rem; line-height: 1.35; }
+@keyframes sunshine-breathe { 0%,100% { transform: scale(.97) rotate(-3deg); } 50% { transform: scale(1.04) rotate(3deg); } }
+.sunshine-widget-panel { position: absolute; top: calc(100% + 10px); left: 0; z-index: 30; box-sizing: border-box; width: min(340px, calc(100vw - 40px)); max-width: calc(100vw - 40px); padding: 14px; border: 1px solid rgba(105,118,74,.22); border-radius: 7px; background: rgba(250,246,233,.98); box-shadow: 0 14px 38px rgba(61,65,43,.17); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
 .sunshine-widget-caption { margin-bottom: 9px; color: #83836c; font-family: var(--serif); font-size: .92rem; line-height: 1.4; }
 .sunshine-widget-form { display: grid; gap: 7px; }
-.sunshine-widget-form textarea { width: 100%; min-height: 67px; padding: 10px 11px; border: 1px solid rgba(105,118,74,.2); border-radius: 5px; background: rgba(255,255,255,.62); color: #515a42; font: inherit; font-size: .78rem; resize: vertical; }
+.sunshine-widget-form textarea { box-sizing: border-box; width: 100%; min-height: 67px; padding: 10px 11px; border: 1px solid rgba(105,118,74,.2); border-radius: 5px; background: rgba(255,255,255,.62); color: #515a42; font: inherit; font-size: .78rem; resize: vertical; }
 .sunshine-compose-bottom { display: flex; align-items: center; gap: 9px; min-height: 34px; }
 .sunshine-photo-input { display: none !important; }
 .sunshine-camera, .sunshine-send { width: 35px; height: 35px; flex: 0 0 35px; display: grid; place-items: center; border: 1px solid rgba(105,118,74,.24); border-radius: 50%; background: rgba(255,255,255,.5); color: #65744c; cursor: pointer; transition: background .2s, transform .2s; }
@@ -520,8 +524,8 @@ textarea:focus, input:focus, select:focus { border-color: #b78c4e; background: #
 .sunshine-mini-empty { color: #99967d; font-family: var(--serif); font-size: .8rem; }
 .sunshine-mini-history-toggle { margin-top: 6px; padding: 0; border: 0; background: transparent; color: #78805f; font-size: .65rem; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width:760px) {
-  .sunshine-widget { margin-top: 12px; }
-  .sunshine-widget-panel { left: 0; width: min(320px, calc(100vw - 44px)); }
+  .sunshine-widget { margin-top: 16px; }
+  .sunshine-widget-panel { left: 0; width: min(340px, calc(100vw - 40px)); }
 }
 
   </style>
@@ -1288,12 +1292,17 @@ textarea:focus, input:focus, select:focus { border-color: #b78c4e; background: #
           <span>Come in, take your time</span>
         </a>
         <details class="sunshine-widget reveal" id="sunshineWidget">
-          <summary aria-label="Send a little hello" title="Because you crossed my mind"><span class="sunshine-widget-flower" aria-hidden="true">✿</span></summary>
+          <summary aria-label="Send a little hello" title="Because you crossed my mind">
+            <span class="sunshine-widget-flower" aria-hidden="true">
+              <svg viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M24 23c-8-1-11-8-6-12 4-3 8 3 6 12Z"/><path d="M25 23c1-8 8-11 12-6 3 4-3 8-12 6Z"/><path d="M25 24c8 1 11 8 6 12-4 3-8-3-6-12Z"/><path d="M23 25c-1 8-8 11-12 6-3-4 3-8 12-6Z"/><circle cx="24" cy="24" r="3.5"/><path d="M24 28v14m0-7c-5-5-9-4-10-1 3 4 6 4 10 3m0-2c4-5 8-4 10-1-3 4-6 4-10 3"/></g></svg>
+            </span>
+            <span class="sunshine-widget-label"><strong>Send a little hello</strong><small>A note or photo, whenever you like.</small></span>
+          </summary>
           <div class="sunshine-widget-panel">
             <p class="sunshine-widget-caption">Because you crossed my mind…</p>
             <form id="sunshineForm" class="sunshine-widget-form">
               <label class="sr-only" for="sunshineMessage">Write a little message or share a song link</label>
-              <textarea id="sunshineMessage" rows="2" maxlength="320" placeholder="Just got home… or a song that made me think of you."></textarea>
+              <textarea id="sunshineMessage" rows="2" maxlength="320" placeholder="A little something from your day…"></textarea>
               <div class="sunshine-compose-bottom">
                 <input id="sunshinePhoto" class="sunshine-photo-input" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" aria-label="Choose a photo">
                 <button class="sunshine-camera" id="sunshineCamera" type="button" aria-label="Add a picture" title="Add a picture">
