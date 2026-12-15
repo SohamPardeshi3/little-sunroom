@@ -609,15 +609,15 @@ textarea:focus, input:focus, select:focus { border-color: #b78c4e; background: #
   }
   async function cleanupExpiredSunshine() {
     if (!cloudRoomReady()) {
-      const cutoff = Date.now() - 365 * 24 * 60 * 60 * 1000;
+      const cutoff = Date.now() - 24 * 60 * 60 * 1000;
       const expired = localItems.filter(item => item.kind === "sunshine" && item.author_id === authorId() && new Date(item.created_at).getTime() < cutoff);
       if (expired.length) { localItems = localItems.filter(item => !expired.includes(item)); writeLocalItems(); }
       return;
     }
-    const cutoff = new Date(Date.now() - 365 * 24 * 60 * 60 * 1000).toISOString();
+    const cutoff = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
     const { data, error } = await cloudClient.from("space_items").select("id,data")
       .eq("space_id", currentSpace.space_id).eq("author_id", currentUser.id).eq("kind", "sunshine").lt("created_at", cutoff);
-    if (error) { console.warn("Could not check one-year sunshine retention:", error.message); return; }
+    if (error) { console.warn("Could not check 24-hour sunshine retention:", error.message); return; }
     const expired = Array.isArray(data) ? data : [];
     if (!expired.length) return;
     const paths = expired.map(item => item.data?.image_path).filter(Boolean);
@@ -633,7 +633,7 @@ textarea:focus, input:focus, select:focus { border-color: #b78c4e; background: #
   async function renderSunshine() {
     const current = $("#sunshineCurrent"), archive = $("#sunshineArchive");
     if (!current || !archive) return;
-    const entries = getItems().filter(item => item.kind === "sunshine" && item.visibility !== "private")
+    const entries = getItems().filter(item => item.kind === "sunshine" && item.visibility !== "private" && new Date(item.created_at).getTime() >= Date.now() - 24 * 60 * 60 * 1000)
       .sort((a,b) => new Date(b.created_at) - new Date(a.created_at));
     current.replaceChildren(); archive.replaceChildren(); archive.hidden = true;
     const draw = async (item, parent, compact = false) => {
@@ -681,7 +681,7 @@ textarea:focus, input:focus, select:focus { border-color: #b78c4e; background: #
       }
     }
     const retention = document.createElement("p"); retention.className = "sunshine-retention";
-    retention.textContent = "Your little hellos are kept for up to one year.";
+    retention.textContent = "Little hellos disappear after 24 hours.";
     current.append(retention);
   }
   async function handleSunshineSubmit(event) {
@@ -705,7 +705,7 @@ textarea:focus, input:focus, select:focus { border-color: #b78c4e; background: #
         const { error: uploadError } = await cloudClient.storage.from("sunroom-moments").upload(imagePath, file, { contentType: file.type, cacheControl: "3600", upsert: false });
         if (uploadError) throw uploadError;
       }
-      const saved = await saveItem("sunshine", { message: message.slice(0,320), link, image_path: imagePath }, "shared");
+      const saved = await saveItem("sunshine", { message: message.slice(0,320), link, image_path: imagePath }, "shared", new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString());
       if (!saved) {
         if (imagePath) await cloudClient.storage.from("sunroom-moments").remove([imagePath]);
         return;
