@@ -55,6 +55,13 @@ button, a, input, textarea, select { -webkit-tap-highlight-color: transparent; }
 .brand { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; font-family: var(--serif); font-size: 1.05rem; letter-spacing: -.035em; color: var(--olive-dark); }
 .brand-mark { width: 31px; height: 31px; display: grid; place-items: center; border: 1px solid rgba(105,118,74,.32); border-radius: 50%; }
 .brand-mark svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.brand-copy { display: flex; flex-direction: column; gap: 2px; line-height: 1; }
+.brand-status { display: inline-flex; align-items: center; gap: 5px; padding: 0; border: 0; background: transparent; color: #8b896f; font-family: var(--sans); font-size: .56rem; font-weight: 400; letter-spacing: .015em; cursor: pointer; text-align: left; transition: color .2s; }
+.brand-status:hover { color: var(--olive-dark); }
+.brand-status-dot { width: 5px; height: 5px; flex: 0 0 5px; border-radius: 50%; background: #a2a58a; }
+.brand-status.is-new { color: #817044; }
+.brand-status.is-new .brand-status-dot { background: #c49b50; box-shadow: 0 0 0 3px rgba(196,155,80,.13); }
+.brand-status-label { overflow: hidden; text-overflow: ellipsis; max-width: 210px; white-space: nowrap; }
 .main-nav { display: flex; align-items: center; justify-content: center; gap: clamp(15px,2.7vw,38px); margin: 0 auto; color: #777a61; font-size: .79rem; }
 .main-nav a { position: relative; transition: color .25s; }
 .main-nav a::after { content: ""; position: absolute; left: 0; right: 100%; bottom: -5px; height: 1px; background: var(--gold); transition: right .3s var(--ease); }
@@ -369,6 +376,7 @@ textarea:focus, input:focus, select:focus { border-color: #b78c4e; background: #
   html { scroll-padding-top: 68px; }
   .topbar { height: 66px; gap: 12px; }
   .brand { font-size: .95rem; }
+  .brand-status-label { max-width: 150px; font-size: .52rem; }
   .brand-mark { width: 28px; height: 28px; }
   .main-nav { display: none; }
   .connect-button { margin-left: auto; padding: 8px 11px; font-size: .68rem; }
@@ -972,7 +980,45 @@ textarea:focus, input:focus, select:focus { border-color: #b78c4e; background: #
       item => labels[item.data?.ritual_type] || "A little thing", "Nothing here yet.",
       "The first song, small moment or plan can go here.", "thing", "things", "ritual", loading);
   }
-  function renderAll() { renderMoods(); renderEntries(); renderRepairEntries(); renderRitualEntries(); renderSunshine(); }
+  const ACTIVITY_SEEN_PREFIX = "little-sunroom:activity-seen:";
+  function activitySeenKey() { return ACTIVITY_SEEN_PREFIX + (currentSpace?.space_id || "preview") + ":" + authorId(); }
+  function renderActivityStatus() {
+    const button = $("#activityStatus"), label = $("#activityStatusLabel");
+    if (!button || !label) return;
+    if (!cloudRoomReady()) {
+      label.textContent = "Connect your space to see updates.";
+      button.classList.remove("is-new");
+      button.disabled = true;
+      return;
+    }
+    button.disabled = false;
+    const shared = getItems().filter(item => item.visibility !== "private" && item.kind !== "sunshine" ? true : item.kind === "sunshine" && item.visibility !== "private")
+      .sort((a,b) => new Date(b.created_at) - new Date(a.created_at));
+    const latest = shared[0];
+    let seen = 0;
+    try { seen = Number(localStorage.getItem(activitySeenKey()) || 0); } catch (_) {}
+    if (!seen) {
+      seen = latest ? new Date(latest.created_at).getTime() : Date.now();
+      try { localStorage.setItem(activitySeenKey(), String(seen)); } catch (_) {}
+    }
+    const isNew = Boolean(latest && latest.author_id !== authorId() && new Date(latest.created_at).getTime() > seen);
+    button.classList.toggle("is-new", isNew);
+    button.setAttribute("aria-label", isNew ? "New activity. Tap to mark as seen." : "All caught up.");
+    if (isNew) {
+      const kind = latest.kind;
+      const what = kind === "mood" ? "a check-in" : kind === "repair" ? "a little clue" : kind === "ritual" ? "a little thing" : kind === "sunshine" ? "a little hello" : "a journal note";
+      label.textContent = "A little something changed · " + what;
+    } else {
+      label.textContent = "All caught up. Nothing new for now.";
+    }
+  }
+  function markActivitySeen() {
+    const shared = getItems().filter(item => item.visibility !== "private").sort((a,b) => new Date(b.created_at) - new Date(a.created_at));
+    const latestTime = shared[0] ? new Date(shared[0].created_at).getTime() : Date.now();
+    try { localStorage.setItem(activitySeenKey(), String(latestTime)); } catch (_) {}
+    renderActivityStatus();
+  }
+  function renderAll() { renderMoods(); renderEntries(); renderRepairEntries(); renderRitualEntries(); renderSunshine(); renderActivityStatus(); }
 
   async function saveItem(kind, data, visibility = "shared", expiresAt = null) {
     const entry = { id: (window.crypto && window.crypto.randomUUID) ? window.crypto.randomUUID() : `local-${Date.now()}`, kind, author_id: authorId(), visibility, data, created_at: new Date().toISOString(), expires_at: expiresAt };
@@ -1215,6 +1261,7 @@ textarea:focus, input:focus, select:focus { border-color: #b78c4e; background: #
   }
 
   function bindEvents() {
+    $("#activityStatus")?.addEventListener("click", markActivitySeen);
     $$(".mood-choice").forEach(button => button.addEventListener("click", () => selectMood(button.dataset.mood)));
     $$("#supportChoices button").forEach(button => button.addEventListener("click", () => selectNeed(button.dataset.need)));
     $("#saveMood").addEventListener("click", handleSaveMood);
@@ -1312,7 +1359,7 @@ textarea:focus, input:focus, select:focus { border-color: #b78c4e; background: #
   <header class="topbar" id="topbar">
     <a class="brand" href="#home" aria-label="Little Sunroom, home">
       <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 36 36"><path d="M18 30V15"/><path d="M18 23c-7 1-10-2-10-7 6 0 9 2 10 7Z"/><path d="M18 26c7 1 10-2 10-7-6 0-9 2-10 7Z"/><circle cx="18" cy="9" r="3.2"/></svg></span>
-      <span>little sunroom</span>
+      <span class="brand-copy"><span>little sunroom</span><button class="brand-status" id="activityStatus" type="button" aria-live="polite" aria-label="Shared space activity status"><span class="brand-status-dot" aria-hidden="true"></span><span class="brand-status-label" id="activityStatusLabel">All caught up. Nothing new for now.</span></button></span>
     </a>
 
     <nav class="main-nav" aria-label="Main navigation">
