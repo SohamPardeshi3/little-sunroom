@@ -489,6 +489,45 @@ textarea:focus, input:focus, select:focus { border-color: #b78c4e; background: #
   .closing-section { padding-bottom: 145px; }
 }
 
+  
+/* Because you crossed my mind */
+.sunshine-section { padding: 38px var(--pad) 58px; background: linear-gradient(180deg,#f5eddb,#f8f2e4); }
+.sunshine-wrap { max-width: 1040px; margin: 0 auto; display: grid; grid-template-columns: minmax(0,.86fr) minmax(0,1.14fr); gap: clamp(24px,4vw,58px); align-items: center; padding: clamp(22px,3.5vw,38px); border: 1px solid rgba(105,118,74,.2); border-radius: 5px; background: rgba(255,253,246,.7); box-shadow: 0 18px 55px rgba(75,77,49,.05); }
+.sunshine-intro .section-index { margin-bottom: 12px; }
+.sunshine-intro h2 { font-size: clamp(2rem,3.4vw,3.2rem); }
+.sunshine-intro p:last-child { max-width: 330px; margin-top: 13px; color: #777a64; font-size: .83rem; line-height: 1.7; }
+.sunshine-form { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 10px; }
+.sunshine-form .field-label { margin: 0 0 6px; }
+.sunshine-field { min-width: 0; }
+.sunshine-field-wide { grid-column: 1 / -1; }
+.sunshine-form textarea { min-height: 76px; }
+.sunshine-form .button { justify-self: end; grid-column: 1 / -1; min-width: 160px; }
+.sunshine-current { max-width: 1040px; margin: 18px auto 0; padding: 0 clamp(22px,3.5vw,38px); }
+.sunshine-current-card { display: grid; grid-template-columns: 48px minmax(0,1fr); gap: 15px; align-items: start; padding: 18px 0; border-bottom: 1px solid rgba(105,118,74,.16); }
+.sunshine-symbol { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: #eee6cf; color: #a17d4c; font-size: 1.35rem; }
+.sunshine-meta { display: flex; flex-wrap: wrap; gap: 8px 13px; color: #99977f; font-size: .63rem; }
+.sunshine-meta strong { color: #78805f; font-weight: 600; }
+.sunshine-message { margin-top: 5px; color: #525b42; font-family: var(--serif); font-size: clamp(1.05rem,1.8vw,1.35rem); line-height: 1.4; overflow-wrap: anywhere; }
+.sunshine-link { display: inline-block; margin-top: 8px; color: #7a805b; font-size: .74rem; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.sunshine-photo { display: block; max-width: min(100%,340px); max-height: 220px; margin-top: 12px; border-radius: 4px; object-fit: cover; border: 1px solid rgba(105,118,74,.18); }
+.sunshine-archive { margin-top: 12px; }
+.sunshine-archive-button { border: 0; background: transparent; color: #78805f; font-size: .7rem; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
+.sunshine-history { display: grid; gap: 8px; margin-top: 12px; }
+.sunshine-history-item { display: grid; grid-template-columns: 26px minmax(0,1fr); gap: 9px; padding: 10px 12px; border: 1px solid rgba(105,118,74,.13); background: rgba(255,255,255,.25); }
+.sunshine-history-item > span:first-child { color: #a17d4c; }
+.sunshine-history-item p { color: #687054; font-size: .76rem; overflow-wrap: anywhere; }
+.sunshine-history-item small { display: block; margin-top: 3px; color: #a19d85; font-size: .61rem; }
+.sunshine-empty { color: #96947c; font-family: var(--serif); font-size: 1rem; }
+@media (max-width:760px) {
+  .sunshine-section { padding: 24px 22px 42px; }
+  .sunshine-wrap { grid-template-columns: 1fr; gap: 19px; padding: 22px 17px; }
+  .sunshine-intro h2 { font-size: 2.35rem; }
+  .sunshine-form { grid-template-columns: 1fr; }
+  .sunshine-field-wide, .sunshine-form .button { grid-column: 1; }
+  .sunshine-form .button { width: 100%; }
+  .sunshine-current { padding: 0 17px; }
+}
+
   </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0" defer></script>
   <script>window.SUNROOM_CONFIG = { supabaseUrl: "https://ursrsyixinminlaraahs.supabase.co", supabaseAnonKey: "sb_publishable_iZktOQ9V4ktgHTp7q6LpJA_el1iCYys" };</script>
@@ -531,6 +570,90 @@ textarea:focus, input:focus, select:focus { border-color: #b78c4e; background: #
   const collectionLimits = { journal: 4, repair: 4, ritual: 4 };
   let selectedMood = "", selectedNeed = "", selectedRepairNeed = "", selectedRitualType = "daily", toastTimer = 0;
   let cloudClient = null, cloudConfigured = false, currentUser = null, currentSpace = null, roomChannel = null, authMode = "signin", cloudBusy = false;
+
+
+  let sunshineExpanded = false;
+  const SUNSHINE_TYPES = {
+    update: { label: "A little update", symbol: "☀" },
+    flower: { label: "A flower for you", symbol: "✿" },
+    song: { label: "A song for you", symbol: "♫" },
+    note: { label: "A little note", symbol: "♡" },
+    picture: { label: "A little picture", symbol: "▧" }
+  };
+  function safeSunshineUrl(value) {
+    try { const url = new URL(String(value || "").trim()); return url.protocol === "https:" ? url.href : ""; }
+    catch (_) { return ""; }
+  }
+  function makeSunshineCard(item, compact = false) {
+    const data = item.data || {}, type = SUNSHINE_TYPES[data.sunshine_type] || SUNSHINE_TYPES.update;
+    const card = document.createElement("article");
+    card.className = compact ? "sunshine-history-item" : "sunshine-current-card";
+    const symbol = document.createElement("span"); symbol.className = compact ? "" : "sunshine-symbol"; symbol.textContent = type.symbol;
+    const content = document.createElement("div");
+    if (!compact) {
+      const meta = document.createElement("div"); meta.className = "sunshine-meta";
+      const label = document.createElement("strong"); label.textContent = type.label;
+      const date = document.createElement("time"); date.dateTime = item.created_at; date.textContent = new Date(item.created_at).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+      const author = document.createElement("span"); author.textContent = item.author_id === authorId() ? "From you" : "From your person";
+      meta.append(label, date, author); content.append(meta);
+    }
+    if (data.message) {
+      const message = document.createElement("p"); message.className = compact ? "" : "sunshine-message"; message.textContent = data.message; content.append(message);
+    } else if (data.sunshine_type === "flower" && !compact) {
+      const message = document.createElement("p"); message.className = "sunshine-message"; message.textContent = "A little flower, just because."; content.append(message);
+    }
+    const url = safeSunshineUrl(data.link);
+    if (url && data.sunshine_type === "picture" && !compact) {
+      const img = document.createElement("img"); img.className = "sunshine-photo"; img.src = url; img.alt = "A picture shared in our sunroom"; img.loading = "lazy"; img.referrerPolicy = "no-referrer"; content.append(img);
+    }
+    if (url) {
+      const link = document.createElement("a"); link.className = "sunshine-link"; link.href = url; link.target = "_blank"; link.rel = "noopener noreferrer";
+      link.textContent = data.sunshine_type === "song" ? "Open the song ↗" : data.sunshine_type === "picture" ? "Open the picture ↗" : "Open link ↗"; content.append(link);
+    }
+    if (compact) {
+      const meta = document.createElement("small"); meta.textContent = new Date(item.created_at).toLocaleDateString(undefined, { month: "short", day: "numeric" }); content.append(meta);
+    }
+    card.append(symbol, content); return card;
+  }
+  function renderSunshine() {
+    const current = $("#sunshineCurrent"), archive = $("#sunshineArchive");
+    if (!current || !archive) return;
+    const entries = getItems().filter(item => item.kind === "sunshine" && item.visibility !== "private")
+      .sort((a,b) => new Date(b.created_at) - new Date(a.created_at));
+    current.replaceChildren();
+    if (!entries.length) {
+      const empty = document.createElement("p"); empty.className = "sunshine-empty"; empty.textContent = "The first little hello is still waiting here."; current.append(empty);
+    } else {
+      current.append(makeSunshineCard(entries[0]));
+    }
+    archive.replaceChildren(); archive.hidden = true;
+    if (entries.length > 1) {
+      const toggle = document.createElement("button"); toggle.type = "button"; toggle.className = "sunshine-archive-button";
+      toggle.textContent = sunshineExpanded ? "Hide older little moments" : "See older little moments";
+      toggle.addEventListener("click", () => { sunshineExpanded = !sunshineExpanded; renderSunshine(); });
+      current.append(toggle);
+      if (sunshineExpanded) {
+        archive.hidden = false;
+        const history = document.createElement("div"); history.className = "sunshine-history";
+        entries.slice(1, 13).forEach(item => history.append(makeSunshineCard(item, true)));
+        archive.append(history);
+      }
+    }
+  }
+  async function handleSunshineSubmit(event) {
+    event.preventDefault();
+    const type = $("#sunshineType").value, message = $("#sunshineMessage").value.trim();
+    const rawLink = $("#sunshineLink").value.trim();
+    const needsLink = type === "song" || type === "picture";
+    const link = needsLink ? safeSunshineUrl(rawLink) : "";
+    if (needsLink && !link) { showToast("Please add a valid https:// link.", true); $("#sunshineLink").focus(); return; }
+    if (rawLink && !safeSunshineUrl(rawLink)) { showToast("Links must start with https://.", true); $("#sunshineLink").focus(); return; }
+    if (type !== "flower" && !message && !link) { showToast("Add a little update, note or link first.", true); $("#sunshineMessage").focus(); return; }
+    if (!await saveItem("sunshine", { sunshine_type: type, message: message.slice(0,320), link }, "shared")) return;
+    $("#sunshineForm").reset(); sunshineExpanded = false; renderSunshine();
+    showToast(cloudRoomReady() ? "A little sunshine is waiting in your shared space." : "Saved on this device. Connect your space to share it.");
+    animateSaved($("#sunshineForm button[type='submit']"));
+  }
 
   function readLocalItems() {
     try { const value = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); return Array.isArray(value) ? value : []; }
@@ -778,7 +901,7 @@ textarea:focus, input:focus, select:focus { border-color: #b78c4e; background: #
       item => labels[item.data?.ritual_type] || "A little thing", "Nothing here yet.",
       "The first song, small moment or plan can go here.", "thing", "things", "ritual", loading);
   }
-  function renderAll() { renderMoods(); renderEntries(); renderRepairEntries(); renderRitualEntries(); }
+  function renderAll() { renderMoods(); renderEntries(); renderRepairEntries(); renderRitualEntries(); renderSunshine(); }
 
   async function saveItem(kind, data, visibility = "shared", expiresAt = null) {
     const entry = { id: (window.crypto && window.crypto.randomUUID) ? window.crypto.randomUUID() : `local-${Date.now()}`, kind, author_id: authorId(), visibility, data, created_at: new Date().toISOString(), expires_at: expiresAt };
@@ -1026,6 +1149,7 @@ textarea:focus, input:focus, select:focus { border-color: #b78c4e; background: #
     $("#repairForm").addEventListener("submit", handleRepairSubmit);
     $("#journalForm").addEventListener("submit", handleJournalSubmit);
     $("#ritualForm").addEventListener("submit", handleRitualSubmit);
+    $("#sunshineForm").addEventListener("submit", handleSunshineSubmit);
 
     $$("#repairChoices button").forEach(button => button.addEventListener("click", () => {
       selectedRepairNeed = button.dataset.careChoice;
@@ -1195,6 +1319,40 @@ textarea:focus, input:focus, select:focus { border-color: #b78c4e; background: #
 
       <div class="hero-foot reveal"><span>01</span><span class="hero-foot-rule"></span><span>Scroll at your own pace</span></div>
       <div class="hero-note" aria-hidden="true">with a little light, always</div>
+    </section>
+
+
+    <section class="sunshine-section" id="sunshine" aria-labelledby="sunshine-title">
+      <div class="sunshine-wrap">
+        <div class="sunshine-intro">
+          <p class="section-index">A LITTLE HELLO, WHENEVER</p>
+          <h2 id="sunshine-title">Because you<br><em>crossed my mind.</em></h2>
+          <p>A tiny update, a flower, a song, a picture or a few words. Leave something here whenever you feel like it. No need to reply.</p>
+        </div>
+        <form class="sunshine-form" id="sunshineForm">
+          <div class="sunshine-field">
+            <label class="field-label" for="sunshineType">I’m leaving…</label>
+            <select id="sunshineType">
+              <option value="update">A little update</option>
+              <option value="flower">A flower</option>
+              <option value="song">A song</option>
+              <option value="note">A little note</option>
+              <option value="picture">A picture link</option>
+            </select>
+          </div>
+          <div class="sunshine-field">
+            <label class="field-label" for="sunshineLink">Song or picture link <span>only when needed</span></label>
+            <input id="sunshineLink" type="url" inputmode="url" maxlength="1000" placeholder="https://…">
+          </div>
+          <div class="sunshine-field sunshine-field-wide">
+            <label class="field-label" for="sunshineMessage">A few words <span>optional for a flower</span></label>
+            <textarea id="sunshineMessage" rows="2" maxlength="320" placeholder="Just got home. Thought I’d leave a little hello…"></textarea>
+          </div>
+          <button class="button button-primary" type="submit">Leave a little sunshine <span>✳</span></button>
+        </form>
+      </div>
+      <div class="sunshine-current" id="sunshineCurrent" aria-live="polite"></div>
+      <div class="sunshine-current sunshine-archive" id="sunshineArchive" hidden></div>
     </section>
 
     <section class="section weather-section" id="weather" aria-labelledby="weather-title">
